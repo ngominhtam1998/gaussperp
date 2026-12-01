@@ -2,7 +2,7 @@
   "protocol": "GaussPerp",
   "cluster": "devnet",
   "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
-  "capturedAt": "2026-12-01T17:21:51.153Z",
+  "capturedAt": "2026-12-01T17:22:37.794Z",
   "totals": {
     "totalDevnetProgramMarkets": 2255,
     "gaussPerpMarkets": 4,
@@ -10,7 +10,7 @@
     "gaussPerpVaults": 2,
     "confirmedTransactions": 14,
     "uniqueWalletsSampled": 1,
-    "activePoolValueUsdc": 140.27,
+    "activePoolValueUsdc": 140.25,
     "hasVerifiedE2EProof": true
   },
   "markets": [
@@ -31,7 +31,7 @@
       "marketPda": "3XEVzBPdxcDMa7uwW9BoB6y5h3q1FLZqa2GE43ZfGh3d",
       "name": "[GP] SOL > $75 48h [PYTH:SOL]",
       "yesPricePct": 48.24,
-      "poolValueUsdc": 49.39,
+      "poolValueUsdc": 49.38,
       "resolved": false,
       "winner": null,
       "expired": false,
@@ -43,7 +43,7 @@
       "marketPda": "7SiErhK3xm2rNJcXtPJcfos84nXPxb4RkxByjdRmmZ6x",
       "name": "[GP] BTC > $62500 48h [PYTH:BTC]",
       "yesPricePct": 49.09,
-      "poolValueUsdc": 50.93,
+      "poolValueUsdc": 50.92,
       "resolved": false,
       "winner": null,
       "expired": false,

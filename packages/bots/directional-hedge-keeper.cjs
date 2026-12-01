@@ -30,7 +30,7 @@ async function main() {
     const pda = new PublicKey(m.marketPda);
     const acct = await withRetry(() => client.fetchMarket(pda), `fetchMarket(${m.asset})`);
     const pyth = await withRetry(
-      () => core.fetchPythPriceAccount(connection, new PublicKey(m.pythAccount)),
+      () => core.fetchPythDevnetPrice(connection, m.asset),
       `fetchPyth(${m.asset})`,
     );
     const spot = pyth ? pyth.price : m.strike;
