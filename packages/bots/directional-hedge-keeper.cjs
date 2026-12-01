@@ -38,16 +38,15 @@ async function main() {
     const amountIn = 3_000_000;
     const memo = `GP|12H_HEDGE|${m.asset}|spot=${spot.toFixed(2)}|strike=${m.strike}|${action}|3USDC`;
     const sig = await sendAtomicSwapWithMemo({
-      connection,
-      provider,
       client,
+      provider,
       payer: keypair,
       market: pda,
-      marketAccount: acct,
-      action,
-      amountIn,
-      minAmountOut: 1,
-      memo,
+      direction: action,
+      amountInMicro: amountIn,
+      minOutputMicro: 1,
+      memoText: memo,
+      creatorAuthority: acct.creatorAuthority,
     });
     console.log(`[hedge] ${m.asset} ${action} spot=$${spot.toFixed(2)} strike=$${m.strike} sig=${sig}`);
     await sleep(1500);
