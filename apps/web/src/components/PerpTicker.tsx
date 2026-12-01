@@ -25,8 +25,8 @@ export function PerpTicker({
 }: PerpTickerProps) {
   return (
     <div className="border-b border-slate-800/80 bg-[#0A0E14]">
-      <div className="mx-auto flex max-w-[1640px] flex-wrap items-center justify-between gap-2 px-4 py-1.5 xl:flex-nowrap">
-        <div className="flex flex-1 flex-wrap items-center gap-2 xl:flex-nowrap">
+      <div className="mx-auto flex max-w-[1640px] flex-wrap items-center justify-between gap-2 px-3 py-1.5 2xl:flex-nowrap">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           {ASSETS.map((asset) => {
             const pyth = pythPrices[asset];
             const perp = perpFeeds[asset];
@@ -104,7 +104,7 @@ export function PerpTicker({
                 </div>
 
                 {basisBps !== null && (
-                  <div className="hidden xl:block">
+                  <div className="hidden 2xl:block">
                     <div className="text-[10px] text-slate-500">BASIS</div>
                     <div className="text-slate-300">{fmtBps(basisBps)}</div>
                   </div>
@@ -114,7 +114,7 @@ export function PerpTicker({
           })}
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-[10px] text-slate-400">
+        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[10px] text-slate-400">
           <span>
             {pythPrices.SOL ? `SLOT ${pythPrices.SOL.postedSlot.toLocaleString()}` : "SYNCING PYTH…"}
           </span>

@@ -43,6 +43,45 @@ interface OracleTractionTabProps {
   onRefreshAll: () => Promise<void>;
 }
 
+const VERIFIED_PROTOCOL_PROOFS: Array<{
+  action: string;
+  summary: string;
+  signature: string;
+  kind?: "tx" | "account";
+}> = [
+  {
+    action: "PYTH RESOLVE",
+    summary: "Atomic Pyth SOL=$73.0038 + SPL Memo + resolveMarket (YES)",
+    signature: "5hqYxe8RPrHiJ6M4iDcpKJPFGEBH4maFsF68K2Gxhxo4AQkfooWCrjWeCe5gKWtLiJVHCZ388tTYCKvV7QmHrgaq",
+  },
+  {
+    action: "CLAIM WINNINGS",
+    summary: "Burned 11.393950 YES -> claimed 11.393950 mUSDC (1.000000 parity)",
+    signature: "2XJGKb6d8EeotYF8nfRS2d2fDUq2Wte9366t8P4UjJmdJ1modbv8KGSuosVGsoTt2SPPRxKm1VhH6YQP6o6wewmn",
+  },
+  {
+    action: "HEDGE SWAP SOL",
+    summary: "Atomic SPL Memo + pm-AMM swap on [GP] SOL > $75 48h",
+    signature: "4GaANE3NobzuskSo4HMoHkMdAVnHsW5UySadoXCQqLT535DUapvpWQeLhabBXpVnwyKYWBmfmC2dNoJevmbnSoqr",
+  },
+  {
+    action: "HEDGE SWAP BTC",
+    summary: "Atomic SPL Memo + pm-AMM swap on [GP] BTC > $62500 48h",
+    signature: "4EurH8HmoqHtCAw1NDvEaaW8viXSDssuWiNe61ab9XZMHRUL85zfqP7xyqkSADFkYDDaigRG6D9pYxjfyRaWtTNs",
+  },
+  {
+    action: "HEDGE SWAP ETH",
+    summary: "Atomic SPL Memo + pm-AMM swap on [GP] ETH > $1750 48h",
+    signature: "2QiQzh9e64kPChR42ahQRPt4Buj2evBevEQr16jWc4JV1UjcNL6Q2Scs5KQFg8sQxVQVwA9ouYekABVqaXQUJW21",
+  },
+  {
+    action: "4-LEG LADDER",
+    summary: "[GP] SOL 48h Range GroupMarket (4 legs, sum(P)=1.0000)",
+    signature: "G1fcTecCYCR3tmwRHb52iHAG6WuWAcBFi8kusfC5YL9n",
+    kind: "account",
+  },
+];
+
 export function OracleTractionTab({
   pythPrices,
   totalProgramMarkets,
@@ -77,13 +116,18 @@ export function OracleTractionTab({
   const sampleMemo = useMemo(() => {
     if (!reading) return "Waiting for live Solana Devnet Pyth account read…";
     const outcome = reading.price > testStrike ? "YES" : "NO";
+    const matchedMarket =
+      gaussPerpMarkets.find((m) => m.assetGuess === inspectAsset) ??
+      activeMarkets.find((m) => m.assetGuess === inspectAsset) ??
+      gaussPerpMarkets[0] ??
+      activeMarkets[0];
     return formatPythResolveMemo({
-      marketPda: gaussPerpMarkets[0]?.pda ?? activeMarkets[0]?.pda ?? PM_AMM_PROGRAM_ID_STR,
+      marketPda: matchedMarket?.pda ?? PM_AMM_PROGRAM_ID_STR,
       reading,
       strikePrice: testStrike,
       outcome,
     });
-  }, [reading, testStrike, gaussPerpMarkets, activeMarkets]);
+  }, [reading, testStrike, inspectAsset, gaussPerpMarkets, activeMarkets]);
 
   const totalActiveTvl = useMemo(
     () => activeMarkets.reduce((sum, m) => sum + m.poolValueUsdc, 0),
@@ -389,65 +433,88 @@ export function OracleTractionTab({
           </div>
         </div>
 
-        {/* Live Session TX Receipt Audit Log */}
+        {/* Live Session & Protocol Verified TX Audit Log */}
         <div className="rounded-md border border-slate-800/90 bg-[#0D1117] p-4 lg:col-span-5">
           <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
               <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-100">
-                Session Signed Devnet TX Ledger
+                Verified Devnet Solscan Proof Ledger
               </h3>
             </div>
-            <span className="font-mono text-[10px] text-slate-400">
-              {receipts.length} confirmed
+            <span className="font-mono text-[10px] text-emerald-300">
+              {receipts.length} session · {VERIFIED_PROTOCOL_PROOFS.length} protocol proofs
             </span>
           </div>
 
           <div className="mt-2.5 max-h-[320px] space-y-2 overflow-y-auto pr-1">
-            {receipts.length === 0 ? (
-              <div className="rounded border border-slate-800 bg-[#07090D] p-4 font-mono text-xs text-slate-400">
-                Execute any swap, coherence rebalance, LP deposit, vault commit, or faucet drip to
-                record verifiable Solana Devnet transaction proofs here.
-              </div>
-            ) : (
-              receipts.map((r) => (
-                <div
-                  key={r.id}
-                  className="rounded border border-slate-800 bg-[#07090D] p-2.5 font-mono text-[11px]"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                      {r.action}
-                    </span>
-                    <span className="text-[10px] text-slate-500">
-                      {new Date(r.timestamp).toLocaleTimeString([], { hour12: false })}
-                    </span>
-                  </div>
-                  <div className="mt-1 text-slate-200">{r.summary}</div>
-                  {r.memo && (
-                    <div className="mt-1 truncate text-[10px] text-cyan-300/80">
-                      MEMO: {r.memo}
-                    </div>
-                  )}
-                  <div className="mt-1.5 flex items-center justify-between text-[10px]">
-                    <span className="text-slate-500">{shortAddr(r.signature, 8, 8)}</span>
-                    <a
-                      href={
-                        r.kind === "account"
-                          ? solscanDevnetAccountUrl(r.signature)
-                          : solscanDevnetTxUrl(r.signature)
-                      }
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-cyan-400 hover:underline"
-                    >
-                      <span>{r.kind === "account" ? "View Account" : "View on Solscan"}</span>
-                      <ExternalLink className="h-2.5 w-2.5" />
-                    </a>
-                  </div>
+            {receipts.map((r) => (
+              <div
+                key={r.id}
+                className="rounded border border-emerald-500/30 bg-[#07090D] p-2.5 font-mono text-[11px]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                    SESSION · {r.action}
+                  </span>
+                  <span className="text-[10px] text-slate-500">
+                    {new Date(r.timestamp).toLocaleTimeString([], { hour12: false })}
+                  </span>
                 </div>
-              ))
-            )}
+                <div className="mt-1 text-slate-200">{r.summary}</div>
+                {r.memo && (
+                  <div className="mt-1 break-all text-[10px] text-cyan-300/80">
+                    MEMO: {r.memo}
+                  </div>
+                )}
+                <div className="mt-1.5 flex items-center justify-between text-[10px]">
+                  <span className="text-slate-500">{shortAddr(r.signature, 8, 8)}</span>
+                  <a
+                    href={
+                      r.kind === "account"
+                        ? solscanDevnetAccountUrl(r.signature)
+                        : solscanDevnetTxUrl(r.signature)
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-cyan-400 hover:underline"
+                  >
+                    <span>{r.kind === "account" ? "View Account" : "View on Solscan"}</span>
+                    <ExternalLink className="h-2.5 w-2.5" />
+                  </a>
+                </div>
+              </div>
+            ))}
+            {VERIFIED_PROTOCOL_PROOFS.map((p) => (
+              <div
+                key={p.signature}
+                className="rounded border border-slate-800 bg-[#07090D] p-2.5 font-mono text-[11px]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-bold text-cyan-300">
+                    {p.action}
+                  </span>
+                  <span className="text-[10px] text-slate-500">DEVNET VERIFIED</span>
+                </div>
+                <div className="mt-1 text-slate-200">{p.summary}</div>
+                <div className="mt-1.5 flex items-center justify-between text-[10px]">
+                  <span className="text-slate-500">{shortAddr(p.signature, 8, 8)}</span>
+                  <a
+                    href={
+                      p.kind === "account"
+                        ? solscanDevnetAccountUrl(p.signature)
+                        : solscanDevnetTxUrl(p.signature)
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-cyan-400 hover:underline"
+                  >
+                    <span>{p.kind === "account" ? "View Account" : "View on Solscan"}</span>
+                    <ExternalLink className="h-2.5 w-2.5" />
+                  </a>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

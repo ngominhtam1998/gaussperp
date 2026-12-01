@@ -147,11 +147,22 @@ export async function fundBurner(connection: Connection, owner: PublicKey): Prom
       };
     }
     await connection.confirmTransaction(body.signature, "confirmed");
+    let solDripped = Number(body.sol ?? 0);
+    // Fallback: if PREDICT faucet only dripped mUSDC (0 SOL), quietly request 0.05 Devnet SOL
+    if (solDripped === 0) {
+      try {
+        const airSig = await connection.requestAirdrop(owner, Math.round(0.05 * LAMPORTS_PER_SOL));
+        await connection.confirmTransaction(airSig, "confirmed");
+        solDripped = 0.05;
+      } catch {
+        // Public Devnet airdrop rate-limited; UI banner shows faucet.solana.com fallback
+      }
+    }
     return {
       funded: true,
       signature: body.signature,
       usdc: Number(body.amount ?? 1000),
-      sol: Number(body.sol ?? 0),
+      sol: solDripped,
     };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

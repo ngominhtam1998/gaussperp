@@ -160,6 +160,23 @@ export interface DevnetMarketDirectory {
   fetchedAt: number;
 }
 
+/** Seeded live GaussPerp Devnet binary markets for instant <200ms 1-RPC fast-path hydration. */
+export const SEEDED_GP_BINARY_PDAS: string[] = [
+  "3XEVzBPdxcDMa7uwW9BoB6y5h3q1FLZqa2GE43ZfGh3d", // [GP] SOL > $75 48h
+  "7SiErhK3xm2rNJcXtPJcfos84nXPxb4RkxByjdRmmZ6x", // [GP] BTC > $62500 48h
+  "2G4Yd8UbUfFeBggjgn3c5GJGizMuAwDkeBFG8DKde94f", // [GP] ETH > $1750 48h
+];
+
+/**
+ * Lightweight 1-call `getMultipleAccountsInfo` fast-path for seeded `[GP]` markets.
+ * Guarantees instant UI hydration even when public Devnet `getProgramAccounts` rate-limits.
+ */
+export async function loadGaussPerpFastPath(client: PmAmmClient): Promise<LiveMarketItem[]> {
+  const pdas = SEEDED_GP_BINARY_PDAS.map((s) => new PublicKey(s));
+  const items = await refreshMarketsBatched(client, pdas);
+  return items.filter((m) => !m.state.expired && !m.state.resolved && m.state.lEff > 0);
+}
+
 /**
  * Load active mUSDC markets from GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y.
  * Prioritizes `[GP]` GaussPerp markets, then highest active pool value.

@@ -15,11 +15,13 @@ import {
   loadDevnetGroups,
   loadDevnetMarkets,
   loadDevnetVaultsAndDuels,
+  loadGaussPerpFastPath,
   useVisibilityInterval,
 } from "./lib/solanaClient";
 import type {
   LiveBetVaultItem,
   LiveGroupItem,
+  LiveMarketItem,
   LiveVaultItem,
   TabId,
   TxReceipt,
@@ -134,21 +136,61 @@ export default function App() {
     }
   }, [wallet.connection]);
 
+  const pickMarketForAsset = useCallback(
+    (markets: LiveMarketItem[], asset: SupportedAsset): string => {
+      const gpMatch = markets.find((m) => m.isGaussPerp && m.assetGuess === asset);
+      if (gpMatch) return gpMatch.pda;
+      const anyMatch = markets.find((m) => m.assetGuess === asset);
+      if (anyMatch) return anyMatch.pda;
+      return markets[0]?.pda ?? "";
+    },
+    [],
+  );
+
+  const handleSelectAsset = useCallback(
+    (asset: SupportedAsset) => {
+      setSelectedAsset(asset);
+      if (directory.activeMarkets.length > 0) {
+        const matched = pickMarketForAsset(directory.activeMarkets, asset);
+        if (matched) setSelectedMarketPda(matched);
+      }
+    },
+    [directory.activeMarkets, pickMarketForAsset],
+  );
+
   const refreshMarkets = useCallback(async () => {
     setLoadingMarkets(true);
     try {
+      // Fast-path: hydrate seeded [GP] markets in 1 lightweight RPC call first
+      if (directory.activeMarkets.length === 0) {
+        const fast = await loadGaussPerpFastPath(wallet.readOnlyClient).catch(() => []);
+        if (fast.length > 0) {
+          setDirectory((prev) =>
+            prev.activeMarkets.length > 0
+              ? prev
+              : {
+                  totalProgramMarkets: Math.max(prev.totalProgramMarkets, fast.length),
+                  mUsdcTotalCount: Math.max(prev.mUsdcTotalCount, fast.length),
+                  activeMarkets: fast,
+                  gaussPerpMarkets: fast,
+                  fetchedAt: Date.now(),
+                },
+          );
+          setSelectedMarketPda((curr) => curr || pickMarketForAsset(fast, selectedAsset));
+        }
+      }
       const dir = await loadDevnetMarkets(wallet.readOnlyClient);
       setDirectory(dir);
       setSelectedMarketPda((curr) => {
         if (curr && dir.activeMarkets.some((m) => m.pda === curr)) return curr;
-        return dir.activeMarkets[0]?.pda ?? "";
+        return pickMarketForAsset(dir.activeMarkets, selectedAsset);
       });
     } catch {
-      // keep existing markets visible if public Devnet transiently throttles
+      // keep fast-path / existing markets visible if public Devnet transiently throttles
     } finally {
       setLoadingMarkets(false);
     }
-  }, [wallet.readOnlyClient]);
+  }, [wallet.readOnlyClient, directory.activeMarkets.length, pickMarketForAsset, selectedAsset]);
 
   const refreshGroups = useCallback(async () => {
     setLoadingGroups(true);
@@ -217,7 +259,7 @@ export default function App() {
         pythPrices={pythPrices}
         perpFeeds={perpFeeds}
         selectedAsset={selectedAsset}
-        onSelectAsset={setSelectedAsset}
+        onSelectAsset={handleSelectAsset}
         loading={loadingFeeds}
         lastUpdated={feedsUpdatedAt}
         onRefresh={() => void refreshFeeds()}
@@ -228,7 +270,7 @@ export default function App() {
           <PerpHedgeTerminal
             wallet={wallet}
             selectedAsset={selectedAsset}
-            onSelectAsset={setSelectedAsset}
+            onSelectAsset={handleSelectAsset}
             pythPrices={pythPrices}
             perpFeeds={perpFeeds}
             markets={directory.activeMarkets}

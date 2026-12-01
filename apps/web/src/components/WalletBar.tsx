@@ -94,7 +94,7 @@ export function WalletBar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-[#07090D]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1640px] flex-wrap items-center justify-between gap-2 px-4 py-2 xl:flex-nowrap">
+      <div className="mx-auto flex max-w-[1640px] flex-wrap items-center justify-between gap-2 px-3 py-2 2xl:flex-nowrap">
         {/* Brand Identity */}
         <div className="flex shrink-0 items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded border border-cyan-500/40 bg-cyan-500/10">

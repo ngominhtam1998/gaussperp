@@ -216,6 +216,12 @@ export function PerpHedgeTerminal({
       setTxError("Wallet or live Devnet market not ready.");
       return;
     }
+    if (wallet.balances && wallet.balances.sol < 0.002) {
+      setTxError(
+        `Your Devnet burner already has ${wallet.balances.usdc.toFixed(0)} mUSDC but needs ~0.002 Devnet SOL for gas. Copy your address in the top bar and drip 0.1 SOL at faucet.solana.com, or switch to Phantom Devnet.`,
+      );
+      return;
+    }
     setSubmitting(true);
     setTxError(null);
     setLastTx(null);
@@ -1089,9 +1095,9 @@ export function PerpHedgeTerminal({
                 </div>
               </div>
 
-              <div className="rounded border border-slate-800 bg-[#07090D] p-2 font-mono text-[10px]">
+              <div className="min-w-0 overflow-hidden rounded border border-slate-800 bg-[#07090D] p-2 font-mono text-[10px]">
                 <div className="text-slate-500">SPL MEMO PROOF TAG</div>
-                <div className="mt-0.5 break-all text-cyan-300/90">
+                <div className="mt-0.5 break-all [overflow-wrap:anywhere] text-cyan-300/90">
                   {analysis?.memoPayload ?? "GAUSSPERP_HEDGE"}
                 </div>
               </div>
