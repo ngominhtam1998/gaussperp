@@ -1,0 +1,26 @@
+{
+  "name": "gaussperp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GaussPerp — Dynamic pm-AMM Liquidation-Free Event Perps & Perpetual Risk-Hedge Engine on Solana",
+  "license": "MIT",
+  "packageManager": "pnpm@11.1.1",
+  "scripts": {
+    "build": "pnpm --filter @gaussperp/core build && pnpm --filter @gaussperp/web build",
+    "test": "pnpm --filter @gaussperp/core test && pnpm --filter @gaussperp/web test",
+    "typecheck": "pnpm --filter @gaussperp/core typecheck && pnpm --filter @gaussperp/web typecheck",
+    "dev:web": "pnpm --filter @gaussperp/web dev",
+    "verify-e2e": "node packages/bots/verify-e2e.cjs",
+    "seed-markets": "node packages/bots/seed-markets.cjs",
+    "oracle-resolver": "node packages/bots/oracle-resolver.cjs",
+    "coherence-keeper": "node packages/bots/coherence-keeper.cjs",
+    "traction-stats": "node packages/bots/traction-stats.cjs"
+  },
+  "pnpm": {
+    "overrides": {
+      "@solana/web3.js": "^1.98.4",
+      "@anchor-lang/core": "^1.0.1",
+      "@solana/spl-token": "^0.4.14"
+    }
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "id": "pitch",
+  "title": "GaussPerp — Liquidation-Free Event Perps & Risk-Hedge Engine on Solana",
+  "subtitle": "Solana Foundation Perps & Prediction Markets Buildathon · Main Track + PREDICT pm-AMM Track",
+  "voice": "en-US-BrianMultilingualNeural",
+  "rate": "+7%",
+  "targetMaxSeconds": 180,
+  "beats": [
+    {
+      "id": "01_hook_problem",
+      "chapter": "01 · THE PROBLEM",
+      "headline": "Perp Traders Get Wicked Out Even When Right",
+      "kicker": "LIQUIDATION CLIFFS · SLIPPAGE · ILLIQUID SHORT-DATED OPTIONS",
+      "visual": {
+        "type": "hero_problem",
+        "metrics": [
+          { "label": "TYPICAL PERP LEVERAGE", "value": "10× – 50×", "tone": "amber" },
+          { "label": "SINGLE EVENT WICK", "value": "-100% IM", "tone": "rose" },
+          { "label": "GAUSSPERP EVENT HEDGE", "value": "0% LIQ RISK", "tone": "emerald" }
+        ]
+      },
+      "caption": "High-leverage perp positions get liquidated by momentary catalyst wicks — even when the trader's directional thesis is right.",
+      "narration": "Every major macro print tells the same story on perpetual futures. Traders at ten to fifty times leverage get wicked out by a momentary volatility spike, even when their directional call is right. Stop-losses slip violently, and short-dated Solana options lack liquidity."
+    },
+    {
+      "id": "02_amm_failure",
+      "chapter": "02 · WHY EXISTING MARKETS FAIL",
+      "headline": "CLOBs Starve · CPMMs Bleed to Wing LVR",
+      "kicker": "STRUCTURAL FAILURE MODES ON 24H PERP-CATALYST STRIKES",
+      "visual": {
+        "type": "comparison_matrix",
+        "rows": [
+          ["CLOB (Order Book)", "Empty books on 24h strikes", "Requires active MMs per strike", "Fragmented multi-leg books"],
+          ["CPMM (x · y = k)", "2.85× LVR wing spike", "0% expected terminal LP wealth", "Toxic adverse selection"],
+          ["LMSR", "Non-uniform wing blowup", "Unbounded subsidy loss", "No native LP yield"],
+          ["GaussPerp pm-AMM", "Uniform 1/(2(T−t)) LVR", "50% terminal LP wealth (dCₜ)", "1-TX instant liquidity"]
+        ]
+      },
+      "caption": "CLOBs starve on short-dated perp strikes, while CPMM and LMSR bleed liquidity providers to non-uniform wing LVR.",
+      "narration": "Standard prediction markets fail here too. Order books require active market makers on every strike, leaving twenty-four-hour catalyst markets empty. Constant-product pools and L-M-S-R suffer severe wing loss-versus-rebalancing, bleeding liquidity providers toward zero by expiry."
+    },
+    {
+      "id": "03_solution_gaussperp",
+      "chapter": "03 · INTRODUCING GAUSSPERP",
+      "headline": "Dynamic Gaussian pm-AMM Meets Perpetual Risk",
+      "kicker": "PARADIGM UNIFORM INVARIANT · LIVE ON SOLANA DEVNET",
+      "visual": {
+        "type": "solution_formula",
+        "equation": "(y − x) Φ((y − x) / L_eff(t)) + L_eff(t) φ((y − x) / L_eff(t)) = y",
+        "subEquation": "L_eff(t) = L₀ √max(T − t, 1)   ·   P_amm(t) = Φ((y − x) / L_eff)   ·   M_eff = 1 / P_amm",
+        "pillars": [
+          "01 · Perp Risk-Hedge Terminal (Live Pyth + HL/Binance)",
+          "02 · 4-Bucket Range Ladders + Newton-Raphson Arb",
+          "03 · 134-Byte Pyth PriceUpdateV2 Atomic Resolver",
+          "04 · Uniform LVR Proof Lab, Vaults & 1v1 Duels"
+        ]
+      },
+      "caption": "GaussPerp unifies perpetual futures risk management with Paradigm's Dynamic Gaussian pm-AMM on Solana Devnet.",
+      "narration": "Meet Gauss-Perp: a liquidation-free event perpetuals and hedge engine built directly on Paradigm's Dynamic Gaussian P-M-A-M-M on Solana Devnet. Scaling effective liquidity with the square root of remaining time unlocks convex binary payoffs with zero liquidation price and zero funding carry."
+    },
+    {
+      "id": "04_live_hedge_terminal",
+      "chapter": "04 · PILLAR 1 · HEDGE TERMINAL",
+      "headline": "Live Perp Risk Engine & 1-Click Atomic Hedge",
+      "kicker": "PYTH DEVNET + HYPERLIQUID + BINANCE · AUTO-FUNDED BURNER WALLET",
+      "visual": {
+        "type": "screenshot",
+        "image": "01_hedge_terminal.png",
+        "zoomFrom": 1.0,
+        "zoomTo": 1.07,
+        "focusX": 0.56,
+        "focusY": 0.48,
+        "callouts": [
+          { "x": 0.08, "y": 0.08, "w": 0.84, "h": 0.06, "label": "LIVE PYTH DEVNET + HYPERLIQUID/BINANCE MARK & FUNDING" },
+          { "x": 0.37, "y": 0.25, "w": 0.55, "h": 0.25, "label": "LIQ CLIFF VS CONVEX HEDGE PAYOFF (0% LIQ · 0% FUNDING)" },
+          { "x": 0.37, "y": 0.52, "w": 0.55, "h": 0.23, "label": "1-CLICK ATOMIC [SPL MEMO + PM-AMM SWAP]" }
+        ]
+      },
+      "caption": "Enter any SOL, BTC, or ETH perp position to compute exact liquidation distance, GBM wick probability, and 1-click Devnet hedge execution.",
+      "narration": "Here is the live Gauss-Perp terminal on Solana Devnet with an auto-funded burner wallet. Live Pyth binary accounts stream alongside Hyperliquid and Binance perp marks. Enter any leverage position, and Gauss-Perp computes your liquidation price, intraday wick probability, fair odds, and optimal hedge — executed in one atomic Solana transaction."
+    },
+    {
+      "id": "05_range_ladders",
+      "chapter": "05 · PILLAR 2 · RANGE LADDERS",
+      "headline": "Solving Multi-Outcome Drift via Newton-Raphson",
+      "kicker": "4-BUCKET SOL-PERP LADDERS · RESTORES ΣPᵢ = 1.0000 ON-CHAIN",
+      "visual": {
+        "type": "screenshot",
+        "image": "02_range_ladders.png",
+        "zoomFrom": 1.0,
+        "zoomTo": 1.07,
+        "focusX": 0.62,
+        "focusY": 0.52,
+        "callouts": [
+          { "x": 0.08, "y": 0.45, "w": 0.28, "h": 0.30, "label": "LIVE DEVNET GROUPMARKETS (REAL DRIFT Σ=1.432)" },
+          { "x": 0.37, "y": 0.25, "w": 0.55, "h": 0.44, "label": "NEWTON-RAPHSON GAUSSIAN SCORE SHIFT RESTORES ΣPᵢ = 1.0" }
+        ]
+      },
+      "caption": "Independent GroupMarket legs drift away from 100%; GaussPerp's Newton-Raphson solver restores coherence or captures risk-free arb.",
+      "narration": "Gauss-Perp also closes two open gaps in the Predict protocol. First, multi-outcome ladders drift away from one hundred percent across independent binary pools. Our solver scans live Devnet groups — where sums exceed one hundred forty percent — and runs Newton-Raphson to restore exact unity or capture risk-free arb net of fees."
+    },
+    {
+      "id": "06_lvr_quant_lab",
+      "chapter": "06 · PILLAR 4 · UNIFORM LVR LAB",
+      "headline": "Visualizing Uniform LVR & 50% Terminal LP Wealth",
+      "kicker": "COMPUTED DIRECTLY FROM LIVE SOLANA DEVNET POOL RESERVES",
+      "visual": {
+        "type": "screenshot",
+        "image": "03_lvr_quant_lab.png",
+        "zoomFrom": 1.0,
+        "zoomTo": 1.06,
+        "focusX": 0.52,
+        "focusY": 0.46,
+        "callouts": [
+          { "x": 0.50, "y": 0.27, "w": 0.42, "h": 0.22, "label": "FLAT PM-AMM LVR VS CPMM WING BLOWUP HORNS" },
+          { "x": 0.08, "y": 0.51, "w": 0.84, "h": 0.21, "label": "CONTINUOUS dCₜ WITHDRAWAL PRESERVES 50% EXPECTED WEALTH" }
+        ]
+      },
+      "caption": "Live Devnet reserves prove pm-AMM holds strictly uniform LVR across every probability while preserving 50% expected terminal LP wealth.",
+      "narration": "Why is the Dynamic P-M-A-M-M irreplaceable? Our Quant Lab plots live Solana Devnet reserves directly against constant-product and L-M-S-R. That flat blue curve proves strictly uniform L-V-R across every probability while C-P-M-M spikes at the wings, and continuous liquidity decay preserves fifty percent expected terminal LP wealth."
+    },
+    {
+      "id": "07_vaults_and_pyth",
+      "chapter": "07 · ALL 6 PRIMITIVES · PYTH ORACLE",
+      "headline": "Crowd Vaults, 1v1 Duels & Cryptographic Pyth Proofs",
+      "kicker": "DIRECT 134-BYTE DEVNET PRICEUPDATEV2 VERIFIER · ZERO API KEYS",
+      "visual": {
+        "type": "screenshot_split",
+        "imageA": "04_vaults_duels.png",
+        "imageB": "05_oracle_traction.png",
+        "labelA": "CROWD COMMITMENT VAULTS & 1V1 PERP DUELS (BET VAULT V2)",
+        "labelB": "134-BYTE PYTH BINARY VERIFIER + LIVE DEVNET TRACTION LEDGER"
+      },
+      "caption": "All 6 pm-AMM primitives run live on Devnet alongside our zero-key Pyth PriceUpdateV2 verifier and atomic SPL Memo settlement proofs.",
+      "narration": "Gauss-Perp integrates all six P-M-A-M-M primitives live on Devnet, including Crowd Commitment Vaults and one-versus-one directional Perp Duels. To close the oracle gap, our resolver unpacks raw one-hundred-thirty-four-byte Devnet Pyth accounts directly and stamps cryptographic settlement proofs onto Solscan via atomic S-P-L Memo transactions."
+    },
+    {
+      "id": "08_verified_close",
+      "chapter": "08 · VERIFIED ON SOLANA DEVNET",
+      "headline": "0.000000% BPF Parity · 41/41 Tests · Live Today",
+      "kicker": "TRY THE 1-CLICK AUTO-FUNDED TERMINAL WITH ZERO WALLET SETUP",
+      "visual": {
+        "type": "proof_board",
+        "mode": "pitch"
+      },
+      "caption": "0.000000% micro-token parity vs live Devnet BPF, 41/41 passing tests, and 1-click auto-funded judging at ngominhtam1998.github.io/gaussperp/.",
+      "narration": "Every quote matches the live Solana Devnet B-P-F program with zero-point-zero-zero percent divergence down to the single micro-token, backed by forty-one passing unit, fuzz, and bundle tests. Judges can open the live terminal right now with zero wallet setup and execute verifiable Devnet hedges in seconds. Gauss-Perp: institutional risk protection on Solana."
+    }
+  ]
+}

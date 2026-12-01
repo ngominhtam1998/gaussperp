@@ -1,0 +1,222 @@
+{
+  "id": "tech",
+  "title": "GaussPerp — Technical Architecture & On-Chain Verification Walkthrough",
+  "subtitle": "@gaussperp/core · @gaussperp/bots · @gaussperp/web · Live Solana Devnet BPF Parity",
+  "voice": "en-US-BrianMultilingualNeural",
+  "rate": "+7%",
+  "targetMaxSeconds": 300,
+  "beats": [
+    {
+      "id": "01_arch_overview",
+      "chapter": "01 · SYSTEM ARCHITECTURE",
+      "headline": "Zero-Mock Monorepo Executing on Live Solana BPF",
+      "kicker": "THREE WORKSPACE PACKAGES · IDENTICAL DEVNET & MAINNET PROGRAM ID",
+      "visual": {
+        "type": "arch_diagram",
+        "boxes": [
+          { "title": "LIVE ZERO-KEY FEEDS", "items": ["Devnet Pyth PriceUpdateV2 (134 B)", "Hyperliquid metaAndAssetCtxs", "Binance Futures premiumIndex"] },
+          { "title": "@gaussperp/core (PURE TS)", "items": ["Cody erfc + Acklam phiInv", "Accrued 6-Dir quoteSwap", "GBM Barrier & Fee-Aware Sizer", "Newton-Raphson ΣPᵢ=1 Solver"] },
+          { "title": "EXECUTION SURFACES", "items": ["apps/web (React 19 · Vite 6)", "packages/bots (CJS Keepers)", "OrbitFlare ?rpc= Support"] },
+          { "title": "SOLANA DEVNET BPF", "items": ["pm-AMM GV1FMG…N16y", "SPL Memo v2 Audit Proofs", "Devnet mUSDC 3WQ8hC…MEWZ"] }
+        ]
+      },
+      "caption": "GaussPerp runs a strict zero-mock pnpm monorepo executing signed transactions directly against live Solana Devnet BPF program GV1FMG…N16y.",
+      "narration": "Welcome to the Gauss-Perp technical walkthrough. Gauss-Perp is a three-package TypeScript monorepo: a pure quantitative core library, autonomous Node CommonJS keeper bots, and an institutional React nineteen terminal. Zero contracts are mocked; every swap, vault, and oracle settlement executes directly against the live Predict Dynamic P-M-A-M-M program on Solana Devnet."
+    },
+    {
+      "id": "02_gaussian_math",
+      "chapter": "02 · GAUSSIAN PM-AMM MATH",
+      "headline": "Float64 Tail Precision & Q64.48 BigInt Decoding",
+      "kicker": "packages/core/src/gaussian-math.ts · < 1e-12 ROUND-TRIP ACCURACY",
+      "visual": {
+        "type": "code_card",
+        "file": "packages/core/src/gaussian-math.ts",
+        "highlights": [
+          "Cody (1969) Chebyshev erfc(x) — ~1e-15 accuracy, zero tail cancellation",
+          "Acklam rational Phi⁻¹(p) + 1 Halley polish — < 1e-12 round-trip",
+          "Bracketed bisection + Newton g(u) = uΦ(u)+φ(u) inverse (< 1e-13)",
+          "i80f48ToNumber() splits BigInt intPart & fracPart beyond 2⁵³ safely"
+        ],
+        "code": [
+          "export function capitalPhi(z: number): number {",
+          "  return 0.5 * erfc(-z / SQRT_2);",
+          "}",
+          "export function pmAmmInvariantResidual(x: number, y: number, L: number) {",
+          "  const u = (y - x) / L;",
+          "  return (y - x) * capitalPhi(u) + L * phi(u) - y; // == 0 on curve",
+          "}",
+          "export function i80f48ToNumber(raw: { toString(): string } | bigint) {",
+          "  const bn = typeof raw === 'bigint' ? raw : BigInt(raw.toString());",
+          "  return Number(bn / (1n << 48n)) + Number(bn % (1n << 48n)) / 2 ** 48;",
+          "}"
+        ]
+      },
+      "caption": "Cody erfc(x), Acklam+Halley Phi⁻¹(p), and BigInt Q64.48 decoding keep curve residuals below 1e-9 across 1,000 randomized fuzz swaps.",
+      "narration": "Inside our core math module, we implement Paradigm's invariant to full double precision. Cody's Chebyshev complementary error function eliminates tail cancellation, paired with Acklam's inverse normal C-D-F and a Halley polish step. Because on-chain fixed-point reserves exceed fifty-three bits, our decoder splits integer and fractional parts via BigInt before float conversion."
+    },
+    {
+      "id": "03_accrued_quoteswap",
+      "chapter": "03 · ACCRUED RESERVE QUOTING",
+      "headline": "0.000000% Micro-Token Parity vs Devnet BPF",
+      "kicker": "packages/core/src/pm-amm-helpers.ts · ALL 6 DIRECTIONS · 200 BPS FEE",
+      "visual": {
+        "type": "code_card",
+        "file": "packages/core/src/pm-amm-helpers.ts",
+        "highlights": [
+          "Rescales stale reserves from lastAccrualTs -> now via L_eff(now)/L_eff(last)",
+          "Exact 200 bps (2%) fee on USDC legs; 0 bps fee on YES <-> NO swaps",
+          "Verified 0 micro-token divergence (0.000000%) vs live Devnet simulateTransaction",
+          "Defensive batched fetchMarkets() via getMultipleAccountsInfo (100/RPC call)"
+        ],
+        "code": [
+          "const lEff  = dynamicLiquidity(lZero, endTs, now);",
+          "const lLast = dynamicLiquidity(lZero, endTs, lastAccrualTs);",
+          "const scale = lLast > 0 ? lEff / lLast : 0;",
+          "const x = i80f48ToNumber(m.reserveYes) * scale;",
+          "const y = i80f48ToNumber(m.reserveNo)  * scale;",
+          "// USDC-leg 2% fee + Z_CLAMP = 5.9 matches Rust BPF exactly",
+          "const feeIn = usdcIn ? Math.floor((amountIn * 200) / 10_000) : 0;",
+          "const out   = Math.max(gross - feeOut, 0);"
+        ]
+      },
+      "caption": "Rescaling stored reserves to current chain time eliminates SlippageExceeded 6007 errors and achieves 0.000000% BPF parity.",
+      "narration": "Stored on-chain reserves reflect the last accrual timestamp, not the current slot — quoting raw reserves causes slippage failures. Our marketState helper rescales reserves by the ratio of current to previous effective liquidity and applies the exact two percent fee across all six swap directions, hitting zero-point-zero-zero percent micro-token divergence against live Devnet simulation."
+    },
+    {
+      "id": "04_perp_hedge_engine",
+      "chapter": "04 · PILLAR 1 · PERP HEDGE MATH",
+      "headline": "GBM Barrier-Touch & Curve-Aware Optimal Sizing",
+      "kicker": "packages/core/src/perp-hedge.ts + LIVE TERMINAL",
+      "visual": {
+        "type": "screenshot",
+        "image": "01_hedge_terminal.png",
+        "zoomFrom": 1.0,
+        "zoomTo": 1.08,
+        "focusX": 0.54,
+        "focusY": 0.42,
+        "callouts": [
+          { "x": 0.08, "y": 0.25, "w": 0.28, "h": 0.34, "label": "PERP INPUTS: 2×–50× LEV · ENTRY · MMR · σ" },
+          { "x": 0.37, "y": 0.16, "w": 0.55, "h": 0.10, "label": "P_LIQ · GBM WICK TOUCH · 1/P_AMM · SKEW EDGE BPS" },
+          { "x": 0.37, "y": 0.53, "w": 0.55, "h": 0.22, "label": "EXACT QUOTE + 2% FEE + PRICE IMPACT BPS" }
+        ]
+      },
+      "caption": "perp-hedge.ts combines Black-Scholes digital odds, GBM reflection barrier touch, and accrued pm-AMM curve bisection for exact hedge sizing.",
+      "narration": "Our perpetual hedge engine pairs live Hyperliquid, Binance, and Pyth Devnet feeds with the P-M-A-M-M curve. For any position, it computes exact liquidation distance, Black-Scholes fair odds, and geometric Brownian motion intraday barrier-touch probability, then runs a curve-aware bisection solver net of fees and price impact for optimal hedge sizing."
+    },
+    {
+      "id": "05_coherence_solver",
+      "chapter": "05 · PILLAR 2 · COHERENCE SOLVER",
+      "headline": "Newton-Raphson ΣΦ(uᵢ + λ) = 1 & Risk-Free Arb",
+      "kicker": "packages/core/src/coherence-solver.ts + packages/bots/coherence-keeper.cjs",
+      "visual": {
+        "type": "screenshot",
+        "image": "02_range_ladders.png",
+        "zoomFrom": 1.0,
+        "zoomTo": 1.08,
+        "focusX": 0.60,
+        "focusY": 0.55,
+        "callouts": [
+          { "x": 0.08, "y": 0.25, "w": 0.28, "h": 0.20, "label": "TWO MODES: RESTORE ΣP=1.0 OR RISK-FREE ARB" },
+          { "x": 0.37, "y": 0.68, "w": 0.55, "h": 0.18, "label": "GUARANTEED PAYOUT, LOCKED PROFIT & ROI NET OF 2% FEE" }
+        ]
+      },
+      "caption": "Newton-Raphson converges in <10 iterations to |ΣΦ(uᵢ+λ) - 1| < 1e-10 across 100 fuzz runs, powering both UI and autonomous CLI keeper.",
+      "narration": "In multi-outcome ladders, independent binary pools drift away from unity. Our coherence solver computes each leg's Gaussian score and solves for the Lagrange uniform shift via Newton-Raphson, converging below ten-to-the-minus-ten across one hundred fuzz runs. In risk-free arb mode, it enforces the two-percent fee deadband and executes only on strictly positive locked profit."
+    },
+    {
+      "id": "06_pyth_binary_resolver",
+      "chapter": "06 · PILLAR 3 · PYTH BINARY VERIFIER",
+      "headline": "Zero-Key 134-Byte PriceUpdateV2 Unpacker & Memo",
+      "kicker": "packages/core/src/pyth-devnet.ts + packages/bots/oracle-resolver.cjs",
+      "visual": {
+        "type": "screenshot",
+        "image": "05_oracle_traction.png",
+        "zoomFrom": 1.0,
+        "zoomTo": 1.09,
+        "focusX": 0.50,
+        "focusY": 0.29,
+        "callouts": [
+          { "x": 0.08, "y": 0.20, "w": 0.48, "h": 0.24, "label": "OWNER · DISCRIMINATOR 0x22f12363 · CONF <= 1.5% · FULL" },
+          { "x": 0.56, "y": 0.20, "w": 0.36, "h": 0.24, "label": "ATOMIC SPL MEMO RESOLUTION PAYLOAD ON SOLSCAN" }
+        ]
+      },
+      "caption": "Native DataView unpacks Solana Devnet Pyth accounts with strict owner, discriminator, confidence, and freshness guards before atomic resolution.",
+      "narration": "For verifiable settlement without API keys, our Pyth Devnet module unpacks raw one-hundred-thirty-four-byte PriceUpdateV2 accounts via native DataView. Before settling, it enforces five security guards: exact receiver owner, Anchor discriminator bytes, Full verification level, confidence ratio under one-point-five percent, and freshness, then atomically bundles an S-P-L Memo proof with resolveMarket."
+    },
+    {
+      "id": "07_atomic_tx_and_browser",
+      "chapter": "07 · SOLANA TX & BROWSER HARDENING",
+      "headline": "Atomic Dual-ATA Bundles & Polyfill-First Boot",
+      "kicker": "apps/web/src/main.tsx · apps/web/src/lib/solanaClient.ts",
+      "visual": {
+        "type": "code_card",
+        "file": "apps/web/src/lib/solanaClient.ts",
+        "highlights": [
+          "Polyfill-first bootstrap: globalThis.Buffer loads BEFORE dynamic import('./App')",
+          "Atomic TX: [CU 1.4M + Dual YES/NO ATAs + USDC ATA + Creator ATA + Memo + swap]",
+          "allowOwnerOffCurve=true on Creator ATA supports Vault PDA-created markets",
+          "64-bit safe BN.toString() IDs handle 112+ Devnet pools with >53-bit marketId"
+        ],
+        "code": [
+          "const ixs: TransactionInstruction[] = [",
+          "  ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }),",
+          "  createAssociatedTokenAccountIdempotentInstruction(payer, yesAta, payer, yesMint),",
+          "  createAssociatedTokenAccountIdempotentInstruction(payer, noAta,  payer, noMint),",
+          "  createAssociatedTokenAccountIdempotentInstruction(payer, usdcAta, payer, USDC),",
+          "  // allowOwnerOffCurve=true handles Vault PDA creators seamlessly",
+          "  buildMemoIx(memoText, payer),",
+          "  await client.ix.swap({ signer: payer, market, direction, amountIn, minOutput }),",
+          "];"
+        ]
+      },
+      "caption": "Every custom atomic swap prepends 1.4M compute units, idempotent dual YES/NO ATAs, off-curve creator ATA, and SPL Memo proof.",
+      "narration": "On the client layer, Veet isolates our Buffer polyfill chunk and loads it before dynamically importing React so Anchor never throws Buffer-is-not-defined. Every atomic swap prepends one-point-four million compute units, idempotent YES, NO, and off-curve creator token accounts, plus the S-P-L Memo proof. Live QA also hardened sixty-four-bit market IDs and defensive batch decoding across nearly two thousand Devnet pools."
+    },
+    {
+      "id": "08_lvr_vaults_primitives",
+      "chapter": "08 · PILLAR 4 · FULL SDK COVERAGE",
+      "headline": "All 6 @pm-amm/sdk Primitives Live on Devnet",
+      "kicker": "BINARY · GROUPS · LP RESIDUALS · COMMITMENT VAULTS · 1V1 DUELS · TRACTION",
+      "visual": {
+        "type": "screenshot_split",
+        "imageA": "03_lvr_quant_lab.png",
+        "imageB": "04_vaults_duels.png",
+        "labelA": "UNIFORM LVR LAB + LIVE DEPOSIT / ACCRUE / CLAIM dCₜ / WITHDRAW",
+        "labelB": "CROWD COMMITMENT VAULTS (10 LIVE) + BET VAULT V2 DUELS (20 LIVE)"
+      },
+      "caption": "Every @pm-amm/sdk primitive is wired live on Devnet with visibility-aware RPC polling and zero-429 OrbitFlare ?rpc= override.",
+      "narration": "All six P-M-A-M-M primitives run live in the terminal: binary perp markets, multi-outcome ladders, direct LP deposit, accrue, and residual claims, Crowd Commitment Vaults, and one-versus-one Bet Vault duels. RPC reads batch up to one hundred accounts per call, pause when hidden, and support OrbitFlare custom endpoints via query parameter to eliminate rate limits."
+    },
+    {
+      "id": "09_testing_and_qa",
+      "chapter": "09 · AUTOMATED TESTING & VISUAL QA",
+      "headline": "41/41 Tests · 1,100 Fuzz Runs · 0 Console Errors",
+      "kicker": "NODE TEST RUNNER + LIVE HEADLESS CHROME 5-TAB VERIFICATION",
+      "visual": {
+        "type": "qa_scorecard",
+        "checks": [
+          { "suite": "gaussian-math & pm-amm-helpers", "result": "13/13 PASS", "detail": "1,000-run invariant fuzz (<1e-9), 2% fee, uniform LVR, 50% dCₜ" },
+          { "suite": "coherence-solver", "result": "9/9 PASS", "detail": "100-run Newton-Raphson fuzz (<1e-10), 2% deadband, risk-free arb" },
+          { "suite": "perp-hedge quant engine", "result": "8/8 PASS", "detail": "LONG/SHORT liq, GBM reflection touch, curve-impacted sizing" },
+          { "suite": "pyth-devnet & perp-feeds", "result": "7/7 PASS", "detail": "Live 134 B snapshot, tampered owner/disc/conf rejections" },
+          { "suite": "@gaussperp/web bundle smoke", "result": "4/4 PASS", "detail": "Polyfill order, /gaussperp/ paths, JS syntax, HTTP 200" },
+          { "suite": "Live Headless Chrome 5-Tab QA", "result": "5/5 CLEAN", "detail": "0 page errors · 0 console errors · 0 failed requests · 1,989 pools live" }
+        ]
+      },
+      "caption": "41/41 deterministic and fuzz tests pass alongside live headless Chrome 5-tab QA showing zero errors across 1,989 live Devnet markets.",
+      "narration": "Every layer is verified automatically. Forty-one tests pass in under two seconds: thirteen math tests with a one-thousand-run invariant fuzz, nine coherence tests with one hundred Newton-Raphson fuzz runs, eight hedge tests, seven Pyth security tests rejecting tampered accounts, and four bundle checks. Live headless Chrome QA confirmed zero console errors across all five tabs."
+    },
+    {
+      "id": "10_e2e_proof_receipts",
+      "chapter": "10 · ON-CHAIN E2E PROOF & CLOSE",
+      "headline": "End-to-End Devnet Lifecycle & Solscan Audit Trail",
+      "kicker": "packages/bots/verify-e2e.cjs · VERIFIABLE SOLANA DEVNET RECEIPTS",
+      "visual": {
+        "type": "proof_board",
+        "mode": "tech"
+      },
+      "caption": "verify-e2e.cjs proves create → atomic YES/NO swaps → LP deposit → accrue + dCₜ claim → atomic Pyth Memo resolve → 1:1 mUSDC payout.",
+      "narration": "Finally, our end-to-end verifier executes the full Devnet lifecycle on chain: creating a fresh three-hundred-second market, running atomic YES and NO swaps, depositing liquidity, accruing and claiming LP residuals, settling atomically with a live Pyth binary Memo proof, and redeeming winning tokens one-to-one for mock U-S-D-C. Everything is open source under M-I-T. Thank you for reviewing Gauss-Perp."
+    }
+  ]
+}

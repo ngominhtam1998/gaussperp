@@ -1,0 +1,327 @@
+import { useCallback, useEffect, useState } from "react";
+import {
+  DEVNET_USDC_MINT_STR,
+  PM_AMM_PROGRAM_ID_STR,
+  type PerpMarketSnapshot,
+  type PythPriceReading,
+  type SupportedAsset,
+  fetchAllPythDevnetPrices,
+  fetchLivePerpFeeds,
+  solscanDevnetAccountUrl,
+} from "@gaussperp/core";
+import { useBurnerWallet } from "./lib/useBurnerWallet";
+import {
+  type DevnetMarketDirectory,
+  loadDevnetGroups,
+  loadDevnetMarkets,
+  loadDevnetVaultsAndDuels,
+  useVisibilityInterval,
+} from "./lib/solanaClient";
+import type {
+  LiveBetVaultItem,
+  LiveGroupItem,
+  LiveVaultItem,
+  TabId,
+  TxReceipt,
+} from "./lib/types";
+import { WalletBar } from "./components/WalletBar";
+import { PerpTicker } from "./components/PerpTicker";
+import { PerpHedgeTerminal } from "./components/PerpHedgeTerminal";
+import { RangeLadderPanel } from "./components/RangeLadderPanel";
+import { LvrQuantLab } from "./components/LvrQuantLab";
+import { VaultsAndDuels } from "./components/VaultsAndDuels";
+import { OracleTractionTab } from "./components/OracleTractionTab";
+
+const RECEIPTS_STORAGE_KEY = "gaussperp-session-receipts-v1";
+
+function loadSessionReceipts(): TxReceipt[] {
+  try {
+    const raw = sessionStorage.getItem(RECEIPTS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as TxReceipt[]).slice(0, 40) : [];
+  } catch {
+    return [];
+  }
+}
+
+export default function App() {
+  const wallet = useBurnerWallet();
+  const [activeTab, setActiveTab] = useState<TabId>("hedge");
+  const [selectedAsset, setSelectedAsset] = useState<SupportedAsset>("SOL");
+  const [selectedMarketPda, setSelectedMarketPda] = useState<string>("");
+
+  // Live Pyth Devnet + Hyperliquid/Binance feeds
+  const [pythPrices, setPythPrices] = useState<Partial<Record<SupportedAsset, PythPriceReading>>>({});
+  const [perpFeeds, setPerpFeeds] = useState<Partial<Record<SupportedAsset, PerpMarketSnapshot>>>({});
+  const [loadingFeeds, setLoadingFeeds] = useState(false);
+  const [feedsUpdatedAt, setFeedsUpdatedAt] = useState<number | null>(null);
+
+  // Live Devnet pm-AMM directory state
+  const [directory, setDirectory] = useState<DevnetMarketDirectory>({
+    totalProgramMarkets: 0,
+    mUsdcTotalCount: 0,
+    activeMarkets: [],
+    gaussPerpMarkets: [],
+    fetchedAt: 0,
+  });
+  const [loadingMarkets, setLoadingMarkets] = useState(false);
+
+  const [groups, setGroups] = useState<LiveGroupItem[]>([]);
+  const [loadingGroups, setLoadingGroups] = useState(false);
+
+  const [vaults, setVaults] = useState<LiveVaultItem[]>([]);
+  const [betVaults, setBetVaults] = useState<LiveBetVaultItem[]>([]);
+  const [loadingVaults, setLoadingVaults] = useState(false);
+
+  const [receipts, setReceipts] = useState<TxReceipt[]>(loadSessionReceipts);
+
+  const addReceipt = useCallback((r: Omit<TxReceipt, "id" | "timestamp">) => {
+    setReceipts((prev) => {
+      const next: TxReceipt[] = [
+        {
+          ...r,
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          timestamp: Date.now(),
+        },
+        ...prev,
+      ].slice(0, 40);
+      try {
+        sessionStorage.setItem(RECEIPTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage quota
+      }
+      return next;
+    });
+  }, []);
+
+  // Record auto-funded faucet TX signature once when available
+  useEffect(() => {
+    if (!wallet.lastFundSig) return;
+    setReceipts((prev) => {
+      if (prev.some((r) => r.signature === wallet.lastFundSig)) return prev;
+      const next: TxReceipt[] = [
+        {
+          id: `faucet-${wallet.lastFundSig}`,
+          timestamp: Date.now(),
+          action: "FAUCET DRIP",
+          summary: wallet.fundMessage ?? "Auto-funded Devnet burner via PREDICT Faucet",
+          signature: wallet.lastFundSig!,
+        },
+        ...prev,
+      ].slice(0, 40);
+      try {
+        sessionStorage.setItem(RECEIPTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, [wallet.lastFundSig, wallet.fundMessage]);
+
+  const refreshFeeds = useCallback(async () => {
+    setLoadingFeeds(true);
+    try {
+      const [pythRes, perpRes] = await Promise.allSettled([
+        fetchAllPythDevnetPrices(wallet.connection),
+        fetchLivePerpFeeds({ timeoutMs: 6_000 }),
+      ]);
+      if (pythRes.status === "fulfilled") setPythPrices(pythRes.value);
+      if (perpRes.status === "fulfilled") setPerpFeeds(perpRes.value);
+      setFeedsUpdatedAt(Date.now());
+    } finally {
+      setLoadingFeeds(false);
+    }
+  }, [wallet.connection]);
+
+  const refreshMarkets = useCallback(async () => {
+    setLoadingMarkets(true);
+    try {
+      const dir = await loadDevnetMarkets(wallet.readOnlyClient);
+      setDirectory(dir);
+      setSelectedMarketPda((curr) => {
+        if (curr && dir.activeMarkets.some((m) => m.pda === curr)) return curr;
+        return dir.activeMarkets[0]?.pda ?? "";
+      });
+    } catch {
+      // keep existing markets visible if public Devnet transiently throttles
+    } finally {
+      setLoadingMarkets(false);
+    }
+  }, [wallet.readOnlyClient]);
+
+  const refreshGroups = useCallback(async () => {
+    setLoadingGroups(true);
+    try {
+      const g = await loadDevnetGroups(wallet.readOnlyClient);
+      setGroups(g);
+    } catch {
+      // preserve prior state on transient RPC error
+    } finally {
+      setLoadingGroups(false);
+    }
+  }, [wallet.readOnlyClient]);
+
+  const refreshVaults = useCallback(async () => {
+    setLoadingVaults(true);
+    try {
+      const res = await loadDevnetVaultsAndDuels(wallet.readOnlyClient);
+      setVaults(res.vaults);
+      setBetVaults(res.betVaults);
+    } catch {
+      // preserve prior state
+    } finally {
+      setLoadingVaults(false);
+    }
+  }, [wallet.readOnlyClient]);
+
+  // Initial batched load on mount / RPC switch
+  useEffect(() => {
+    void refreshFeeds();
+    void refreshMarkets();
+  }, [refreshFeeds, refreshMarkets]);
+
+  // Lazy-load secondary directories when switching to Ladders, Vaults, or Traction tab
+  useEffect(() => {
+    if ((activeTab === "ladders" || activeTab === "oracle") && groups.length === 0) {
+      void refreshGroups();
+    }
+    if ((activeTab === "vaults" || activeTab === "oracle") && vaults.length === 0 && betVaults.length === 0) {
+      void refreshVaults();
+    }
+  }, [activeTab, groups.length, vaults.length, betVaults.length, refreshGroups, refreshVaults]);
+
+  // Visibility-aware polling (>= 15s, paused when document.hidden)
+  useVisibilityInterval(refreshFeeds, 20_000);
+  useVisibilityInterval(refreshMarkets, 35_000);
+
+  const solSpot = perpFeeds.SOL?.markPrice ?? pythPrices.SOL?.price ?? 72.5;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#07090D] text-slate-100">
+      <WalletBar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        wallet={wallet}
+        txCount={receipts.length}
+        onFaucetReceipt={(sig, usdc, sol) =>
+          addReceipt({
+            action: "FAUCET DRIP",
+            summary: `+${usdc.toLocaleString()} mUSDC${sol > 0 ? ` & +${sol} SOL` : ""}`,
+            signature: sig,
+          })
+        }
+      />
+
+      <PerpTicker
+        pythPrices={pythPrices}
+        perpFeeds={perpFeeds}
+        selectedAsset={selectedAsset}
+        onSelectAsset={setSelectedAsset}
+        loading={loadingFeeds}
+        lastUpdated={feedsUpdatedAt}
+        onRefresh={() => void refreshFeeds()}
+      />
+
+      <main className="mx-auto w-full max-w-[1640px] flex-1 px-4 py-3.5">
+        {activeTab === "hedge" && (
+          <PerpHedgeTerminal
+            wallet={wallet}
+            selectedAsset={selectedAsset}
+            onSelectAsset={setSelectedAsset}
+            pythPrices={pythPrices}
+            perpFeeds={perpFeeds}
+            markets={directory.activeMarkets}
+            selectedMarketPda={selectedMarketPda}
+            onSelectMarketPda={setSelectedMarketPda}
+            loadingMarkets={loadingMarkets}
+            onRefreshMarkets={refreshMarkets}
+            onReceipt={addReceipt}
+          />
+        )}
+
+        {activeTab === "ladders" && (
+          <RangeLadderPanel
+            wallet={wallet}
+            solSpot={solSpot}
+            groups={groups}
+            loadingGroups={loadingGroups}
+            onRefreshGroups={refreshGroups}
+            onReceipt={addReceipt}
+          />
+        )}
+
+        {activeTab === "lvr" && (
+          <LvrQuantLab
+            wallet={wallet}
+            markets={directory.activeMarkets}
+            selectedMarketPda={selectedMarketPda}
+            onSelectMarketPda={setSelectedMarketPda}
+            onRefreshMarkets={refreshMarkets}
+            onReceipt={addReceipt}
+          />
+        )}
+
+        {activeTab === "vaults" && (
+          <VaultsAndDuels
+            wallet={wallet}
+            solSpot={solSpot}
+            vaults={vaults}
+            betVaults={betVaults}
+            loading={loadingVaults}
+            onRefresh={refreshVaults}
+            onReceipt={addReceipt}
+          />
+        )}
+
+        {activeTab === "oracle" && (
+          <OracleTractionTab
+            pythPrices={pythPrices}
+            totalProgramMarkets={directory.totalProgramMarkets}
+            mUsdcTotalCount={directory.mUsdcTotalCount}
+            activeMarkets={directory.activeMarkets}
+            gaussPerpMarkets={directory.gaussPerpMarkets}
+            groups={groups}
+            vaults={vaults}
+            betVaults={betVaults}
+            receipts={receipts}
+            loading={loadingFeeds || loadingMarkets || loadingGroups || loadingVaults}
+            onRefreshAll={async () => {
+              await Promise.all([refreshFeeds(), refreshMarkets(), refreshGroups(), refreshVaults()]);
+            }}
+          />
+        )}
+      </main>
+
+      <footer className="mt-4 border-t border-slate-800/80 bg-[#0A0E14] px-4 py-2.5 font-mono text-[11px] text-slate-500">
+        <div className="mx-auto flex max-w-[1640px] flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-semibold text-slate-300">GaussPerp</span>
+            <span>·</span>
+            <a
+              href={solscanDevnetAccountUrl(PM_AMM_PROGRAM_ID_STR)}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-cyan-300"
+            >
+              pm-AMM Program: {PM_AMM_PROGRAM_ID_STR.slice(0, 8)}…{PM_AMM_PROGRAM_ID_STR.slice(-6)}
+            </a>
+            <span>·</span>
+            <a
+              href={solscanDevnetAccountUrl(DEVNET_USDC_MINT_STR)}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-cyan-300"
+            >
+              mUSDC: {DEVNET_USDC_MINT_STR.slice(0, 6)}…{DEVNET_USDC_MINT_STR.slice(-4)}
+            </a>
+          </div>
+          <div>
+            Powered by Paradigm Dynamic pm-AMM ($PREDICT) · Pyth Network PriceUpdateV2 ·
+            OrbitFlare-Ready Devnet RPC
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

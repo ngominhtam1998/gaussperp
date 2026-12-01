@@ -1,0 +1,162 @@
+{
+  "id": "tech",
+  "voice": "en-US-BrianMultilingualNeural",
+  "rate": "+7%",
+  "totalDurationSec": 226.42,
+  "targetMaxSeconds": 300,
+  "withinLimit": true,
+  "beats": [
+    {
+      "id": "01_arch_overview",
+      "chapter": "01 \u00b7 SYSTEM ARCHITECTURE",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\tech\\01_arch_overview.mp3",
+      "audioDuration": 23.832,
+      "slotDuration": 24.282,
+      "startSec": 0.0,
+      "endSec": 24.282,
+      "wordCount": 50
+    },
+    {
+      "id": "02_gaussian_math",
+      "chapter": "02 \u00b7 GAUSSIAN PM-AMM MATH",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\tech\\02_gaussian_math.mp3",
+      "audioDuration": 20.976,
+      "slotDuration": 21.426,
+      "startSec": 24.282,
+      "endSec": 45.708,
+      "wordCount": 51
+    },
+    {
+      "id": "03_accrued_quoteswap",
+      "chapter": "03 \u00b7 ACCRUED RESERVE QUOTING",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\tech\\03_accrued_quoteswap.mp3",
+      "audioDuration": 21.336,
+      "slotDuration": 21.786,
+      "startSec": 45.708,
+      "endSec": 67.494,
+      "wordCount": 54
+    },
+    {
+      "id": "04_perp_hedge_engine",
+      "chapter": "04 \u00b7 PILLAR 1 \u00b7 PERP HEDGE MATH",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\tech\\04_perp_hedge_engine.mp3",
+      "audioDuration": 19.584,
+      "slotDuration": 20.034,
+      "startSec": 67.494,
+      "endSec": 87.528,
+      "wordCount": 50
+    },
+    {
+      "id": "05_coherence_solver",
+      "chapter": "05 \u00b7 PILLAR 2 \u00b7 COHERENCE SOLVER",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\tech\\05_coherence_solver.mp3",
+      "audioDuration": 21.024,
+      "slotDuration": 21.474,
+      "startSec": 87.528,
+      "endSec": 109.002,
+      "wordCount": 53
+    },
+    {
+      "id": "06_pyth_binary_resolver",
+      "chapter": "06 \u00b7 PILLAR 3 \u00b7 PYTH BINARY VERIFIER",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\tech\\06_pyth_binary_resolver.mp3",
+      "audioDuration": 24.048,
+      "slotDuration": 24.498,
+      "startSec": 109.002,
+      "endSec": 133.5,
+      "wordCount": 50
+    },
+    {
+      "id": "07_atomic_tx_and_browser",
+      "chapter": "07 \u00b7 SOLANA TX & BROWSER HARDENING",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\tech\\07_atomic_tx_and_browser.mp3",
+      "audioDuration": 24.576,
+      "slotDuration": 25.026,
+      "startSec": 133.5,
+      "endSec": 158.526,
+      "wordCount": 60
+    },
+    {
+      "id": "08_lvr_vaults_primitives",
+      "chapter": "08 \u00b7 PILLAR 4 \u00b7 FULL SDK COVERAGE",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\tech\\08_lvr_vaults_primitives.mp3",
+      "audioDuration": 21.504,
+      "slotDuration": 21.954,
+      "startSec": 158.526,
+      "endSec": 180.48,
+      "wordCount": 54
+    },
+    {
+      "id": "09_testing_and_qa",
+      "chapter": "09 \u00b7 AUTOMATED TESTING & VISUAL QA",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\tech\\09_testing_and_qa.mp3",
+      "audioDuration": 21.24,
+      "slotDuration": 21.69,
+      "startSec": 180.48,
+      "endSec": 202.17,
+      "wordCount": 55
+    },
+    {
+      "id": "10_e2e_proof_receipts",
+      "chapter": "10 \u00b7 ON-CHAIN E2E PROOF & CLOSE",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\tech\\10_e2e_proof_receipts.mp3",
+      "audioDuration": 23.4,
+      "slotDuration": 24.25,
+      "startSec": 202.17,
+      "endSec": 226.42,
+      "wordCount": 57
+    }
+  ],
+  "asrAudit": [
+    {
+      "id": "01_arch_overview",
+      "lexicalOverlap": 0.837,
+      "heard": "Welcome to the Gowspurp technical walkthrough. Gowspurp is a three-package-type script mono repo, a pure quantitative core library, autonomous node common JS keeper bots, and an institutional react-19 terminal. Zero contracts are mocked. Every swap, vault, and oracle settlement executes directly against the live-predict dynamic PMAMM program on Solana DevNet."
+    },
+    {
+      "id": "02_gaussian_math",
+      "lexicalOverlap": 0.8,
+      "heard": "Inside our core math module, we implement paradigms and variant to full double precision. Cody's Cheeboo Chef complimentary error function eliminates tail cancellation, paired with Aclam's inverse normal CDF and a Halley-Polish step. Because on-chain fixed point reserves exceed 53 bits, our decoder splits integer and fractional parts via big int before float conversion."
+    },
+    {
+      "id": "03_accrued_quoteswap",
+      "lexicalOverlap": 0.857,
+      "heard": "stored on-chain reserves reflect the last accrual timestamp, not the current slot, quoting role reserves causes slippage failures. Our market state helper risk scales reserves by the ratio of current to previous effective liquidity and applies the exact 2% fee across all six swap directions, hitting 0.00 micro-token divergence against live DevNet simulation."
+    },
+    {
+      "id": "04_perp_hedge_engine",
+      "lexicalOverlap": 0.878,
+      "heard": "Our perpetual hedge engine pairs live hyper-liquid, Binance and Pyth devnet feeds with the PMAMM curve. For any position, it computes exact liquidation distance, blackcholes, fair odds, and geometric Brownian motion intraday barrier touch probability, then runs a curve aware by section solver net of fees and price impact for optimal hedge sizing."
+    },
+    {
+      "id": "05_coherence_solver",
+      "lexicalOverlap": 0.895,
+      "heard": "In multi-outcome ladders, independent binary pools drift away from unity. Our coherent solver computes each leg's Gaussian score and solves for the Lagrange uniform shift via Newton-Raphson, converging below 10 to the minus 10 across 100 fuzz runs. In risk-free ARB mode, it enforces the 2% fee deadband and executes only on strictly positive locked profit."
+    },
+    {
+      "id": "06_pyth_binary_resolver",
+      "lexicalOverlap": 0.768,
+      "heard": "4 verifiable settlement without API keys. Our pyth DevNet module unpacks raw 134-byte price update V2 accounts via native data view. Before settling, it enforces five security guards. Exact receiver owner, anchor discriminator bytes, full verification level, confidence ratio under 1.5% and freshness, then atomically bundles an SPL memo proof with resolve market."
+    },
+    {
+      "id": "07_atomic_tx_and_browser",
+      "lexicalOverlap": 0.785,
+      "heard": "On the client layer, VIT isolates our buffer polyfill chunk and loads it before dynamically importing React so anchor never throws buffers not defined. Every atomic swap prep ends 1.4 million compute units, item potent yes, NO, and off-curve creator token accounts, plus the SPL memo proof. Live QA also hardens 64-bit market IDs and defensive batch decoding across nearly 2,000 DevNet pools."
+    },
+    {
+      "id": "08_lvr_vaults_primitives",
+      "lexicalOverlap": 0.833,
+      "heard": "All 6 PM AMM primitives run live in the terminal. Binary part markets, multi-outcome ladders, direct LP deposit, accrue and residual claims, crowd commitment vaults and 1 versus 1 bet fault duels. RPC reads batch up to 100 accounts per call, pause when hidden, and support Orbit Flare custom endpoints via query parameter to eliminate rate limits."
+    },
+    {
+      "id": "09_testing_and_qa",
+      "lexicalOverlap": 0.765,
+      "heard": "Every layer is verified automatically. 41 tests pass in under 2 seconds, 13 math tests with a 1,000 run invariant fuzz, 9 coherence tests with 100 newtant rafts on fuzz runs, 8 hedge tests, 7 pyth security tests rejecting tampered accounts and 4 bundle checks. Live headless Chrome QA confirmed zero console errors across all five tabs."
+    },
+    {
+      "id": "10_e2e_proof_receipts",
+      "lexicalOverlap": 0.79,
+      "heard": "Finally, our end-to-end verifier executes the full DevNet lifecycle on chain, creating a fresh 300 second market, running Atomic Yes and Ino swaps, depositing liquidity, accruing and claiming LP residuals, settling atomically with a live pyth binary memo proof, and redeeming winning tokens one-to-one for Mach USDC. Everything is open source under MIT. Thank you for reviewing Gowspurpp."
+    }
+  ]
+}

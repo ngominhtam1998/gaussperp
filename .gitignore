@@ -1,0 +1,30 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+dist-tests/
+build/
+.turbo/
+.vite/
+*.tsbuildinfo
+
+# Secrets & keypairs (STRICT)
+.env
+.env.*
+*.key
+*.pem
+*keypair*.json
+*wallet*.json
+*secret*
+.private/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Rendered demo video binaries (attached via GitHub Release v1.0.0)
+demo_video/out/
+demo_video/audio/
+demo_video/qa/

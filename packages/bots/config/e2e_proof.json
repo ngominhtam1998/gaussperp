@@ -1,0 +1,105 @@
+{
+  "protocol": "GaussPerp",
+  "cluster": "devnet",
+  "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "collateralMint": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
+  "builderPubkey": "3LPSBZz3yypY6jD56FKXKq8vegDarcMpKphzAeXRZfVH",
+  "startedAt": "2026-12-01T02:12:36.694Z",
+  "completedAt": "2026-12-01T02:18:47.194Z",
+  "market": {
+    "marketId": 225967749227047,
+    "marketPda": "CoTKiaML8q5ZxcCeDSweGa6BXwYqjMQq7ib1D6FnxWss",
+    "name": "[GP] E2E SOL > $68 [PYTH:SOL]",
+    "strikePrice": 68,
+    "endTs": 1796091517,
+    "winningSide": "yes",
+    "referenceAppUrl": "https://pm-amm-devnet.vercel.app/market/225967749227047",
+    "solscanAccountUrl": "https://solscan.io/account/CoTKiaML8q5ZxcCeDSweGa6BXwYqjMQq7ib1D6FnxWss?cluster=devnet"
+  },
+  "pythProof": {
+    "account": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+    "owner": "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ",
+    "feedIdHex": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+    "postedSlot": 528153163,
+    "rpcSlot": 528153279,
+    "price": 73.00381051000001,
+    "conf": 0.01948201,
+    "confRatio": 0.0002668629193996849,
+    "publishTime": 1796091490,
+    "memoPayload": "GAUSSPERP_PYTH_RESOLVE|v1|market=CoTKiaML8q5ZxcCeDSweGa6BXwYqjMQq7ib1D6FnxWss|feed=7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE|slot=528153163|price=73.0038|conf=0.0195|pubTs=1796091490|strike=68.00|outcome=YES"
+  },
+  "quoteVerification": {
+    "usdcToYes": {
+      "amountInMicro": 5000000,
+      "quotedOutMicro": 9135816,
+      "actualOutMicro": 9135816,
+      "errorPct": 0,
+      "pass": true
+    },
+    "usdcToNo": {
+      "amountInMicro": 3000000,
+      "quotedOutMicro": 6487282,
+      "actualOutMicro": 6486790,
+      "errorPct": 0.0076,
+      "pass": true
+    }
+  },
+  "lpResiduals": {
+    "depositUsdc": 10,
+    "residualYesClaimedMicro": 2258134,
+    "residualNoClaimedMicro": 1191758
+  },
+  "claimVerification": {
+    "winningSide": "yes",
+    "winningTokensBurnedMicro": 11393950,
+    "usdcReceivedMicro": 11393950,
+    "exactOneToOne": true
+  },
+  "transactions": {
+    "faucet": null,
+    "createMarket": {
+      "signature": "5DvumSgjbTReWuBnZFJigcGHBMWHex9YrzvPEGuePvLvfNx6LBEgPp59Vha66tymTNobZktTAAnBjVCtigNK4bdU",
+      "url": "https://solscan.io/tx/5DvumSgjbTReWuBnZFJigcGHBMWHex9YrzvPEGuePvLvfNx6LBEgPp59Vha66tymTNobZktTAAnBjVCtigNK4bdU?cluster=devnet"
+    },
+    "atomicSwapUsdcToYes": {
+      "signature": "HBnBZTnNn1fLfCNHntvKukk55U5i6bVFP7cB8P5eDTV9uuakpQ89kjqvtBNwowP1MUbNvUqF1tCR47yw9hxkLKX",
+      "url": "https://solscan.io/tx/HBnBZTnNn1fLfCNHntvKukk55U5i6bVFP7cB8P5eDTV9uuakpQ89kjqvtBNwowP1MUbNvUqF1tCR47yw9hxkLKX?cluster=devnet"
+    },
+    "atomicSwapUsdcToNo": {
+      "signature": "5uTpY9oQSSP7bvF1JELrDU46Cs3PSvfyzj4BpVhTXoFn5CA7ksWzMRVyapC3a7NiyR2sno4DDxBfwmzKwpwkw8iU",
+      "url": "https://solscan.io/tx/5uTpY9oQSSP7bvF1JELrDU46Cs3PSvfyzj4BpVhTXoFn5CA7ksWzMRVyapC3a7NiyR2sno4DDxBfwmzKwpwkw8iU?cluster=devnet"
+    },
+    "depositLiquidity": {
+      "signature": "GhG3jsEx3tFCxpGZ4VJWeJE3VrcyCNeiXRuDTeBkWr1GwYJ1UfJY7eKksg2N4X8ZDKrQoVgTUgkJDzmVn9JvRA9",
+      "url": "https://solscan.io/tx/GhG3jsEx3tFCxpGZ4VJWeJE3VrcyCNeiXRuDTeBkWr1GwYJ1UfJY7eKksg2N4X8ZDKrQoVgTUgkJDzmVn9JvRA9?cluster=devnet"
+    },
+    "accrue": {
+      "signature": "p1PrtHvYPMXvam4XgN7rADoT62GoG4U5tKUKrgV5vDVEvgNaveKoMmuFYW4BCd63Yt9rMXSUZfxc5c6Dtanp1Lz",
+      "url": "https://solscan.io/tx/p1PrtHvYPMXvam4XgN7rADoT62GoG4U5tKUKrgV5vDVEvgNaveKoMmuFYW4BCd63Yt9rMXSUZfxc5c6Dtanp1Lz?cluster=devnet"
+    },
+    "claimLpResiduals": {
+      "signature": "62kJWnqga59uksyHMvn3jCL6ZF8MW9gBj9abuhxBvPFz6fpPEPX4NXLWNWMFoniNiH3CkE39jcXiqYq2HHr6Aunp",
+      "url": "https://solscan.io/tx/62kJWnqga59uksyHMvn3jCL6ZF8MW9gBj9abuhxBvPFz6fpPEPX4NXLWNWMFoniNiH3CkE39jcXiqYq2HHr6Aunp?cluster=devnet"
+    },
+    "atomicPythResolve": {
+      "signature": "5hqYxe8RPrHiJ6M4iDcpKJPFGEBH4maFsF68K2Gxhxo4AQkfooWCrjWeCe5gKWtLiJVHCZ388tTYCKvV7QmHrgaq",
+      "url": "https://solscan.io/tx/5hqYxe8RPrHiJ6M4iDcpKJPFGEBH4maFsF68K2Gxhxo4AQkfooWCrjWeCe5gKWtLiJVHCZ388tTYCKvV7QmHrgaq?cluster=devnet"
+    },
+    "claimWinnings": {
+      "signature": "2XJGKb6d8EeotYF8nfRS2d2fDUq2Wte9366t8P4UjJmdJ1modbv8KGSuosVGsoTt2SPPRxKm1VhH6YQP6o6wewmn",
+      "url": "https://solscan.io/tx/2XJGKb6d8EeotYF8nfRS2d2fDUq2Wte9366t8P4UjJmdJ1modbv8KGSuosVGsoTt2SPPRxKm1VhH6YQP6o6wewmn?cluster=devnet"
+    }
+  },
+  "balances": {
+    "initial": {
+      "sol": 2.499995,
+      "usdc": 1000,
+      "usdcMicro": 1000000000
+    },
+    "final": {
+      "sol": 2.472160475,
+      "usdc": 973.47395,
+      "usdcMicro": 973473950
+    }
+  }
+}

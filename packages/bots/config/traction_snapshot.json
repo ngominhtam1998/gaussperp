@@ -1,0 +1,66 @@
+{
+  "protocol": "GaussPerp",
+  "cluster": "devnet",
+  "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "capturedAt": "2026-12-01T13:38:20.012Z",
+  "totals": {
+    "totalDevnetProgramMarkets": 2123,
+    "gaussPerpMarkets": 4,
+    "gaussPerpGroups": 1,
+    "gaussPerpVaults": 2,
+    "confirmedTransactions": 14,
+    "uniqueWalletsSampled": 1,
+    "activePoolValueUsdc": 146.05,
+    "hasVerifiedE2EProof": true
+  },
+  "markets": [
+    {
+      "marketId": "87695325953797",
+      "marketPda": "2G4Yd8UbUfFeBggjgn3c5GJGizMuAwDkeBFG8DKde94f",
+      "name": "[GP] ETH > $1750 48h [PYTH:ETH]",
+      "yesPricePct": 48.05,
+      "poolValueUsdc": 41.59,
+      "resolved": false,
+      "winner": null,
+      "expired": false,
+      "txCount": 2,
+      "solscanUrl": "https://solscan.io/account/2G4Yd8UbUfFeBggjgn3c5GJGizMuAwDkeBFG8DKde94f?cluster=devnet"
+    },
+    {
+      "marketId": "18724519151447",
+      "marketPda": "3XEVzBPdxcDMa7uwW9BoB6y5h3q1FLZqa2GE43ZfGh3d",
+      "name": "[GP] SOL > $75 48h [PYTH:SOL]",
+      "yesPricePct": 48.24,
+      "poolValueUsdc": 51.43,
+      "resolved": false,
+      "winner": null,
+      "expired": false,
+      "txCount": 2,
+      "solscanUrl": "https://solscan.io/account/3XEVzBPdxcDMa7uwW9BoB6y5h3q1FLZqa2GE43ZfGh3d?cluster=devnet"
+    },
+    {
+      "marketId": "50668060728582",
+      "marketPda": "7SiErhK3xm2rNJcXtPJcfos84nXPxb4RkxByjdRmmZ6x",
+      "name": "[GP] BTC > $62500 48h [PYTH:BTC]",
+      "yesPricePct": 49.09,
+      "poolValueUsdc": 53.03,
+      "resolved": false,
+      "winner": null,
+      "expired": false,
+      "txCount": 2,
+      "solscanUrl": "https://solscan.io/account/7SiErhK3xm2rNJcXtPJcfos84nXPxb4RkxByjdRmmZ6x?cluster=devnet"
+    },
+    {
+      "marketId": "225967749227047",
+      "marketPda": "CoTKiaML8q5ZxcCeDSweGa6BXwYqjMQq7ib1D6FnxWss",
+      "name": "[GP] E2E SOL > $68 [PYTH:SOL]",
+      "yesPricePct": 100,
+      "poolValueUsdc": 0,
+      "resolved": true,
+      "winner": "yes",
+      "expired": true,
+      "txCount": 8,
+      "solscanUrl": "https://solscan.io/account/CoTKiaML8q5ZxcCeDSweGa6BXwYqjMQq7ib1D6FnxWss?cluster=devnet"
+    }
+  ]
+}

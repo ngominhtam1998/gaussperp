@@ -1,0 +1,132 @@
+{
+  "id": "pitch",
+  "voice": "en-US-BrianMultilingualNeural",
+  "rate": "+7%",
+  "totalDurationSec": 156.45,
+  "targetMaxSeconds": 180,
+  "withinLimit": true,
+  "beats": [
+    {
+      "id": "01_hook_problem",
+      "chapter": "01 \u00b7 THE PROBLEM",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\pitch\\01_hook_problem.mp3",
+      "audioDuration": 16.488,
+      "slotDuration": 16.938,
+      "startSec": 0.0,
+      "endSec": 16.938,
+      "wordCount": 42
+    },
+    {
+      "id": "02_amm_failure",
+      "chapter": "02 \u00b7 WHY EXISTING MARKETS FAIL",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\pitch\\02_amm_failure.mp3",
+      "audioDuration": 17.208,
+      "slotDuration": 17.658,
+      "startSec": 16.938,
+      "endSec": 34.596,
+      "wordCount": 35
+    },
+    {
+      "id": "03_solution_gaussperp",
+      "chapter": "03 \u00b7 INTRODUCING GAUSSPERP",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\pitch\\03_solution_gaussperp.mp3",
+      "audioDuration": 17.496,
+      "slotDuration": 17.946,
+      "startSec": 34.596,
+      "endSec": 52.542,
+      "wordCount": 41
+    },
+    {
+      "id": "04_live_hedge_terminal",
+      "chapter": "04 \u00b7 PILLAR 1 \u00b7 HEDGE TERMINAL",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\pitch\\04_live_hedge_terminal.mp3",
+      "audioDuration": 20.424,
+      "slotDuration": 20.874,
+      "startSec": 52.542,
+      "endSec": 73.416,
+      "wordCount": 50
+    },
+    {
+      "id": "05_range_ladders",
+      "chapter": "05 \u00b7 PILLAR 2 \u00b7 RANGE LADDERS",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\pitch\\05_range_ladders.mp3",
+      "audioDuration": 19.32,
+      "slotDuration": 19.77,
+      "startSec": 73.416,
+      "endSec": 93.186,
+      "wordCount": 52
+    },
+    {
+      "id": "06_lvr_quant_lab",
+      "chapter": "06 \u00b7 PILLAR 4 \u00b7 UNIFORM LVR LAB",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\pitch\\06_lvr_quant_lab.mp3",
+      "audioDuration": 20.544,
+      "slotDuration": 20.994,
+      "startSec": 93.186,
+      "endSec": 114.18,
+      "wordCount": 47
+    },
+    {
+      "id": "07_vaults_and_pyth",
+      "chapter": "07 \u00b7 ALL 6 PRIMITIVES \u00b7 PYTH ORACLE",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\pitch\\07_vaults_and_pyth.mp3",
+      "audioDuration": 19.656,
+      "slotDuration": 20.106,
+      "startSec": 114.18,
+      "endSec": 134.286,
+      "wordCount": 44
+    },
+    {
+      "id": "08_verified_close",
+      "chapter": "08 \u00b7 VERIFIED ON SOLANA DEVNET",
+      "audioFile": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\audio\\pitch\\08_verified_close.mp3",
+      "audioDuration": 21.312,
+      "slotDuration": 22.162,
+      "startSec": 134.286,
+      "endSec": 156.448,
+      "wordCount": 52
+    }
+  ],
+  "asrAudit": [
+    {
+      "id": "01_hook_problem",
+      "lexicalOverlap": 0.955,
+      "heard": "Every major macro print tells the same story on perpetual futures. Traders at 10 to 50 times leverage get wicked out by a momentary volatility spike, even when their directional call is right. Stop losses slip violently, and short-dated Solana options lack liquidity."
+    },
+    {
+      "id": "02_amm_failure",
+      "lexicalOverlap": 0.833,
+      "heard": "Standard prediction markets fail here too. Order books require active market makers on every strike, leaving 24-hour catalyst markets empty. Constant product pools and LMSR suffer severe wing loss versus rebalancing, bleeding liquidity providers towards zero by expiry."
+    },
+    {
+      "id": "03_solution_gaussperp",
+      "lexicalOverlap": 0.9,
+      "heard": "Meet Gaussperp, a liquidation-free event perpetuals and hedge engine built directly on Paradigm's Dynamic Gaussian PMAMM on Solana DevNet, scaling effective liquidity with the square root of remaining time unlocks convex binary payoffs with zero liquidation price and zero funding carry."
+    },
+    {
+      "id": "04_live_hedge_terminal",
+      "lexicalOverlap": 0.911,
+      "heard": "Here is the live Gauss-perp terminal on Solana DevNet with an auto-funded burner wallet. Live PYTH binary accounts stream alongside hyper-liquid and Binance-perp marks. Enter any leveraged position and Gauss-perp computes your liquidation price, intraday-wick probability, ferrods and optimal hedge, executed in one atomic Solana transaction."
+    },
+    {
+      "id": "05_range_ladders",
+      "lexicalOverlap": 0.843,
+      "heard": "Gauss-purpe also closes two open gaps in the predict protocol. First, multi-outcome ladders drift away from 100% across independent binary pools. Our solver scans live DevNet groups, where some succeed 140%, and runs Newton-Raphson to restore exact unity or capture risk-free ARB-net-of-feas."
+    },
+    {
+      "id": "06_lvr_quant_lab",
+      "lexicalOverlap": 0.76,
+      "heard": "Why is the dynamic PMMM irreplaceable? Our QuantLab plot's live Solana DevNet reserves directly against constant product and LMSR. That flat blue curve proves strictly uniform LVR across every probability while CPMM spikes at the wings, and continuous liquidity decay preserves 50% expected terminal LP wealth."
+    },
+    {
+      "id": "07_vaults_and_pyth",
+      "lexicalOverlap": 0.776,
+      "heard": "Gauss-purp integrates all 6 PM AMM primitives live on DevNet, including crowd commitment vaults and 1 versus 1 directional perp duels. To close the Oracle gap, our Resolver Unpack's RAW 134-byte DevNet PYTH accounts directly and Stamps cryptographic settlement proofs onto the Solsken via Atomic SPL memo transactions."
+    },
+    {
+      "id": "08_verified_close",
+      "lexicalOverlap": 0.82,
+      "heard": "Every quote matches the live Solana DevNet BPF program with 0.00% divergence down to the single micro-token, backed by 41 passing unit, fuzz and bundle tests. Judges can open the live terminal right now with zero wallet setup and execute verifiable DevNet hedges in seconds. Gousepurp. Institutional risk protection on Solana."
+    }
+  ]
+}

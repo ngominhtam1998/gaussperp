@@ -1,0 +1,10 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+
+allowBuilds:
+  bigint-buffer: false
+  bufferutil: false
+  utf-8-validate: false
+  esbuild: true
+  "@tailwindcss/oxide": true

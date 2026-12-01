@@ -1,0 +1,74 @@
+{
+  "capturedAt": "2026-12-01T02:10:00.760Z",
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "audits": [
+    {
+      "tabName": "Hedge Terminal",
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "scrollHeight": 1080,
+      "overflowX": false,
+      "totalSvgs": 19,
+      "chartSvgs": 1,
+      "brokenSvgs": [],
+      "badTokens": [],
+      "snippet": "GAUSSPERP SOLANA DEVNET Dynamic Gaussian pm-AMM Hedge Terminal Range Ladders LVR Quant Lab Vaults & Duels Pyth & Traction 1 BURNER PHANTOM 1,000 mUSDC | 0.000 SOL | C1Za…v8wQ Faucet Auto-funded +1,000 mUSDC (faucet SOL pool returned 0 SOL) Low Devnet SOL gas (0.0000 SOL). If PREDICT faucet dripped 0 SOL, paste your address at faucet.solana.com ↗ Copy C1ZaCk…v8wQ SOL-PERP PYTH DEVNET $72.5525 HL+BN MARK $72.6296 FUNDING APR +10.95% HL OPEN INT $282.17M BASIS +11 bps BTC-PERP PYTH DEVNET $61,601.11 HL+BN MARK $59,547.70 FUNDING APR +10.44% HL OPEN INT $2.27B BASIS -333 bps ETH-PERP PYTH DEVNET",
+      "screenshot": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\captures\\01_hedge_terminal.png"
+    },
+    {
+      "tabName": "Range Ladders",
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "scrollHeight": 1080,
+      "overflowX": false,
+      "totalSvgs": 19,
+      "chartSvgs": 0,
+      "brokenSvgs": [],
+      "badTokens": [],
+      "snippet": "GAUSSPERP SOLANA DEVNET Dynamic Gaussian pm-AMM Hedge Terminal Range Ladders LVR Quant Lab Vaults & Duels Pyth & Traction 1 BURNER PHANTOM 1,000 mUSDC | 0.000 SOL | C1Za…v8wQ Faucet Auto-funded +1,000 mUSDC (faucet SOL pool returned 0 SOL) Low Devnet SOL gas (0.0000 SOL). If PREDICT faucet dripped 0 SOL, paste your address at faucet.solana.com ↗ Copy C1ZaCk…v8wQ SOL-PERP PYTH DEVNET $72.5525 HL+BN MARK $72.6296 FUNDING APR +10.95% HL OPEN INT $282.17M BASIS +11 bps BTC-PERP PYTH DEVNET $61,601.11 HL+BN MARK $59,547.70 FUNDING APR +10.44% HL OPEN INT $2.27B BASIS -333 bps ETH-PERP PYTH DEVNET",
+      "screenshot": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\captures\\02_range_ladders.png"
+    },
+    {
+      "tabName": "LVR Quant Lab",
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "scrollHeight": 1080,
+      "overflowX": false,
+      "totalSvgs": 20,
+      "chartSvgs": 3,
+      "brokenSvgs": [],
+      "badTokens": [],
+      "snippet": "GAUSSPERP SOLANA DEVNET Dynamic Gaussian pm-AMM Hedge Terminal Range Ladders LVR Quant Lab Vaults & Duels Pyth & Traction 1 BURNER PHANTOM 1,000 mUSDC | 0.000 SOL | C1Za…v8wQ Faucet Auto-funded +1,000 mUSDC (faucet SOL pool returned 0 SOL) Low Devnet SOL gas (0.0000 SOL). If PREDICT faucet dripped 0 SOL, paste your address at faucet.solana.com ↗ Copy C1ZaCk…v8wQ SOL-PERP PYTH DEVNET $72.5525 HL+BN MARK $72.6296 FUNDING APR +10.95% HL OPEN INT $282.17M BASIS +11 bps BTC-PERP PYTH DEVNET $61,601.11 HL+BN MARK $59,547.70 FUNDING APR +10.44% HL OPEN INT $2.27B BASIS -333 bps ETH-PERP PYTH DEVNET",
+      "screenshot": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\captures\\03_lvr_quant_lab.png"
+    },
+    {
+      "tabName": "Vaults & Duels",
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "scrollHeight": 1080,
+      "overflowX": false,
+      "totalSvgs": 19,
+      "chartSvgs": 0,
+      "brokenSvgs": [],
+      "badTokens": [],
+      "snippet": "GAUSSPERP SOLANA DEVNET Dynamic Gaussian pm-AMM Hedge Terminal Range Ladders LVR Quant Lab Vaults & Duels Pyth & Traction 1 BURNER PHANTOM 1,000 mUSDC | 0.000 SOL | C1Za…v8wQ Faucet Auto-funded +1,000 mUSDC (faucet SOL pool returned 0 SOL) Low Devnet SOL gas (0.0000 SOL). If PREDICT faucet dripped 0 SOL, paste your address at faucet.solana.com ↗ Copy C1ZaCk…v8wQ SOL-PERP PYTH DEVNET $72.5525 HL+BN MARK $72.6296 FUNDING APR +10.95% HL OPEN INT $282.17M BASIS +11 bps BTC-PERP PYTH DEVNET $61,601.11 HL+BN MARK $59,547.70 FUNDING APR +10.44% HL OPEN INT $2.27B BASIS -333 bps ETH-PERP PYTH DEVNET",
+      "screenshot": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\captures\\04_vaults_duels.png"
+    },
+    {
+      "tabName": "Pyth & Traction",
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "scrollHeight": 1080,
+      "overflowX": false,
+      "totalSvgs": 51,
+      "chartSvgs": 0,
+      "brokenSvgs": [],
+      "badTokens": [],
+      "snippet": "GAUSSPERP SOLANA DEVNET Dynamic Gaussian pm-AMM Hedge Terminal Range Ladders LVR Quant Lab Vaults & Duels Pyth & Traction 1 BURNER PHANTOM 1,000 mUSDC | 0.000 SOL | C1Za…v8wQ Faucet Auto-funded +1,000 mUSDC (faucet SOL pool returned 0 SOL) Low Devnet SOL gas (0.0000 SOL). If PREDICT faucet dripped 0 SOL, paste your address at faucet.solana.com ↗ Copy C1ZaCk…v8wQ SOL-PERP PYTH DEVNET $72.5525 HL+BN MARK $72.6296 FUNDING APR +10.95% HL OPEN INT $282.17M BASIS +11 bps BTC-PERP PYTH DEVNET $61,601.11 HL+BN MARK $59,547.70 FUNDING APR +10.44% HL OPEN INT $2.27B BASIS -333 bps ETH-PERP PYTH DEVNET",
+      "screenshot": "C:\\Users\\DELL\\.gemini\\antigravity\\scratch\\survival-30d\\hackathons\\solana-perps-pm\\demo_video\\captures\\05_oracle_traction.png"
+    }
+  ]
+}
