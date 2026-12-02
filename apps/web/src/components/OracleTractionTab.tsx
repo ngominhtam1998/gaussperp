@@ -50,35 +50,44 @@ const VERIFIED_PROTOCOL_PROOFS: Array<{
   kind?: "tx" | "account";
 }> = [
   {
-    action: "PYTH RESOLVE",
-    summary: "Atomic Pyth SOL=$73.0038 + SPL Memo + resolveMarket (YES)",
-    signature: "5hqYxe8RPrHiJ6M4iDcpKJPFGEBH4maFsF68K2Gxhxo4AQkfooWCrjWeCe5gKWtLiJVHCZ388tTYCKvV7QmHrgaq",
-  },
-  {
-    action: "CLAIM WINNINGS",
-    summary: "Burned 11.393950 YES -> claimed 11.393950 mUSDC (1.000000 parity)",
-    signature: "2XJGKb6d8EeotYF8nfRS2d2fDUq2Wte9366t8P4UjJmdJ1modbv8KGSuosVGsoTt2SPPRxKm1VhH6YQP6o6wewmn",
-  },
-  {
-    action: "HEDGE SWAP SOL",
-    summary: "Atomic SPL Memo + pm-AMM swap on [GP] SOL > $75 48h",
+    action: "1 · BINARY HEDGE SWAP",
+    summary: "Atomic [CU 1.4M + Dual ATAs + SPL Memo + pm-AMM Swap] on [GP] SOL > $75 48h",
     signature: "4GaANE3NobzuskSo4HMoHkMdAVnHsW5UySadoXCQqLT535DUapvpWQeLhabBXpVnwyKYWBmfmC2dNoJevmbnSoqr",
   },
   {
-    action: "HEDGE SWAP BTC",
-    summary: "Atomic SPL Memo + pm-AMM swap on [GP] BTC > $62500 48h",
-    signature: "4EurH8HmoqHtCAw1NDvEaaW8viXSDssuWiNe61ab9XZMHRUL85zfqP7xyqkSADFkYDDaigRG6D9pYxjfyRaWtTNs",
+    action: "2 · PYTH RESOLVE (ATOMIC)",
+    summary: "Pyth Devnet SOL=$73.0038 PriceUpdateV2 + SPL Memo + resolveMarket (YES)",
+    signature: "5hqYxe8RPrHiJ6M4iDcpKJPFGEBH4maFsF68K2Gxhxo4AQkfooWCrjWeCe5gKWtLiJVHCZ388tTYCKvV7QmHrgaq",
   },
   {
-    action: "HEDGE SWAP ETH",
-    summary: "Atomic SPL Memo + pm-AMM swap on [GP] ETH > $1750 48h",
-    signature: "2QiQzh9e64kPChR42ahQRPt4Buj2evBevEQr16jWc4JV1UjcNL6Q2Scs5KQFg8sQxVQVwA9ouYekABVqaXQUJW21",
+    action: "2B · 1:1 WINNINGS CLAIM",
+    summary: "Burned 11.393950 YES → claimed 11.393950 mUSDC (exact 1.000000 parity)",
+    signature: "2XJGKb6d8EeotYF8nfRS2d2fDUq2Wte9366t8P4UjJmdJ1modbv8KGSuosVGsoTt2SPPRxKm1VhH6YQP6o6wewmn",
   },
   {
-    action: "4-LEG LADDER",
-    summary: "[GP] SOL 48h Range GroupMarket (4 legs, sum(P)=1.0000)",
-    signature: "G1fcTecCYCR3tmwRHb52iHAG6WuWAcBFi8kusfC5YL9n",
-    kind: "account",
+    action: "3 · 4-LEG COHERENCE ARB",
+    summary: "Newton-Raphson GroupMarket rebalance sum(P_i) 1.1967 → 1.0000 on G1fcTecC…YL9n",
+    signature: "5Vi1M5oeTbX4Rk2UTJe86LHbcj5fjRtpGSpVoEG834ABMCFFfkFi36LPzSvYBTq2hYQEQ4miv9VjY4JPM87BkhCN",
+  },
+  {
+    action: "4 · COMMITMENT VAULT LAUNCH",
+    summary: "launchVaultMarket + claimCommitter + post-launch swap ([GP] E2E SOL > $74 Vault)",
+    signature: "4DhC8L348hYFtoNPcbispsUJZtpYc4TnjF1EkqmJrQNSfLuemBthAwRWqa4xRf4o6modkmW7mfH1KTR7nRYMdKWt",
+  },
+  {
+    action: "4B · VAULT COMMITTER CLAIM",
+    summary: "claimCommitter minted LP position shares from launched Commitment Vault",
+    signature: "3vvVCurGnEuZCRqP3nWWKCdPA7tcenJqpuWbJVHgkjfESyse5q9yeT56TYHMEzUAMiWBqcMVZFooHbkDpomYgmwR",
+  },
+  {
+    action: "5 · 1V1 DUEL BET VAULT LAUNCH",
+    summary: "2-wallet 1v1 SOL Duel (8v8 mUSDC, 50% LP) → launchBetVault live AMM tail",
+    signature: "oKiaCr9rfhs48hXx1KRdfBv3zY4Hj7bpxWkGC7auzD8k5vJ1VRRgt33qkbET2ipSuAGoPvd9hDZxMyuRXSNtQG3",
+  },
+  {
+    action: "6 · LP dC_t RESIDUAL CLAIM",
+    summary: "Dynamic L_eff(t) decay accrue() + claimLpResiduals (+2.2581 YES, +1.1918 NO)",
+    signature: "62kJWnqga59uksyHMvn3jCL6ZF8MW9gBj9abuhxBvPFz6fpPEPX4NXLWNWMFoniNiH3CkE39jcXiqYq2HHr6Aunp",
   },
 ];
 

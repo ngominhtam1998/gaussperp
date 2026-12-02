@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node -e \"console.log('@gaussperp/bots CJS ready')\"",
     "verify-e2e": "node verify-e2e.cjs",
+    "complete-lifecycle": "node complete-lifecycle.cjs",
     "seed-markets": "node seed-markets.cjs",
     "oracle-resolver": "node oracle-resolver.cjs",
     "coherence-keeper": "node coherence-keeper.cjs",

@@ -70,6 +70,14 @@ export const PM_AMM_REFERENCE_APP_URL = "https://pm-amm-devnet.vercel.app";
 
 export const HYPERLIQUID_INFO_URL = "https://api.hyperliquid.xyz/info";
 export const BINANCE_FUTURES_BASE_URL = "https://fapi.binance.com";
+export const JUPITER_PERPS_BASE_URL = "https://perps-api.jup.ag";
+
+/** Verified Solana Mainnet custody mints for live zero-key Jupiter Perps API. */
+export const JUPITER_PERPS_MINTS: Record<SupportedAsset, string> = {
+  SOL: "So11111111111111111111111111111111111111112",
+  BTC: "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+  ETH: "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
+};
 
 /** pm-AMM protocol constants matching on-chain program GV1FMGHR... */
 export const PM_AMM_FEE_BPS = 200; // 2% on the USDC leg; YES<->NO is 0%

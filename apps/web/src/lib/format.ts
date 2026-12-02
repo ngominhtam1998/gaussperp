@@ -96,3 +96,25 @@ export function parseMarketMeta(name: string): {
   }
   return { assetGuess, strikeGuess, directionGuess };
 }
+
+export const PUBLIC_TERMINAL_URL = "https://ngominhtam1998.github.io/gaussperp/";
+
+/** Build a shareable deep-link URL to the live GaussPerp terminal (never leaks private ?rpc=). */
+export function buildShareUrl(
+  params: Record<string, string | number | undefined | null>,
+): string {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && String(v).trim() !== "") {
+      qs.set(k, String(v));
+    }
+  }
+  const query = qs.toString();
+  return query ? `${PUBLIC_TERMINAL_URL}?${query}` : PUBLIC_TERMINAL_URL;
+}
+
+/** Build an X (Twitter) share intent URL for a pre-configured hedge or duel setup. */
+export function buildXIntentUrl(text: string, url: string): string {
+  const qs = new URLSearchParams({ text, url });
+  return `https://x.com/intent/tweet?${qs.toString()}`;
+}

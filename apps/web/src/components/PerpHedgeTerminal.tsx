@@ -1,29 +1,39 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  Activity,
   AlertTriangle,
   ArrowRightLeft,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Plus,
   RefreshCw,
+  Share2,
   ShieldCheck,
   Zap,
 } from "lucide-react";
 import type { SwapDirection } from "@pm-amm/sdk";
 import {
+  type OhlcvCandle,
   type PerpMarketSnapshot,
   type PythPriceReading,
   type SupportedAsset,
   USDC_SCALE,
   analyzePerpHedge,
+  computeTerminalPayoffCurve,
+  fetchBinancePerpKlines,
   minOutput,
   quoteSwap,
+  simulateWickOutBacktest,
   solscanDevnetAccountUrl,
   solscanDevnetTxUrl,
 } from "@gaussperp/core";
 import type { UseBurnerWalletReturn } from "../lib/useBurnerWallet";
 import { sendAtomicSwapWithMemo } from "../lib/solanaClient";
 import {
+  buildShareUrl,
+  buildXIntentUrl,
   extractErrorMessage,
   fmtBps,
   fmtPct,
@@ -33,6 +43,9 @@ import {
   shortAddr,
 } from "../lib/format";
 import type { LiveMarketItem, TxReceipt } from "../lib/types";
+
+type VenueSelection = "blended" | "jupiter" | "hyperliquid" | "binance";
+type ChartMode = "payoff" | "replay";
 
 interface PerpHedgeTerminalProps {
   wallet: UseBurnerWalletReturn;
@@ -46,6 +59,9 @@ interface PerpHedgeTerminalProps {
   loadingMarkets: boolean;
   onRefreshMarkets: () => Promise<void>;
   onReceipt: (receipt: Omit<TxReceipt, "id" | "timestamp">) => void;
+  initialSide?: "long" | "short";
+  initialLeverage?: number;
+  initialNotionalUsd?: number;
 }
 
 const DEFAULT_SPOT: Record<SupportedAsset, number> = {
@@ -72,17 +88,40 @@ export function PerpHedgeTerminal({
   loadingMarkets,
   onRefreshMarkets,
   onReceipt,
+  initialSide = "long",
+  initialLeverage = 10,
+  initialNotionalUsd = 10_000,
 }: PerpHedgeTerminalProps) {
+  const [selectedVenue, setSelectedVenue] = useState<VenueSelection>("blended");
+  const [side, setSide] = useState<"long" | "short">(initialSide);
+  const [notionalUsd, setNotionalUsd] = useState<number>(initialNotionalUsd);
+  const [leverage, setLeverage] = useState<number>(initialLeverage);
+
+  const assetFeed = perpFeeds[selectedAsset];
+  const venueQuote =
+    selectedVenue === "jupiter"
+      ? assetFeed?.venues.jupiter
+      : selectedVenue === "hyperliquid"
+        ? assetFeed?.venues.hyperliquid
+        : selectedVenue === "binance"
+          ? assetFeed?.venues.binance
+          : undefined;
+
   const liveSpot =
-    perpFeeds[selectedAsset]?.markPrice ??
+    venueQuote?.markPrice ??
+    assetFeed?.markPrice ??
     pythPrices[selectedAsset]?.price ??
     DEFAULT_SPOT[selectedAsset];
-  const liveFundingApr = perpFeeds[selectedAsset]?.fundingRateApr ?? 0.1;
 
-  // Perp position parameters
-  const [side, setSide] = useState<"long" | "short">("long");
-  const [notionalUsd, setNotionalUsd] = useState<number>(10_000);
-  const [leverage, setLeverage] = useState<number>(10);
+  const liveFundingApr =
+    selectedVenue === "jupiter" && venueQuote
+      ? side === "short" && venueQuote.shortBorrowApr != null
+        ? venueQuote.shortBorrowApr
+        : venueQuote.fundingRateApr
+      : (venueQuote?.fundingRateApr ?? assetFeed?.fundingRateApr ?? 0.1);
+
+  const fundingIsBorrowCost = selectedVenue === "jupiter" && Boolean(venueQuote);
+
   const [entryPrice, setEntryPrice] = useState<number>(liveSpot);
   const [entryLocked, setEntryLocked] = useState(false);
   const [mmrPct, setMmrPct] = useState<number>(0.5);
@@ -90,6 +129,15 @@ export function PerpHedgeTerminal({
   const [strikePrice, setStrikePrice] = useState<number>(() => Math.round(liveSpot * 0.94));
   const [marketDirection, setMarketDirection] = useState<"above" | "below">("above");
   const [horizonHours, setHorizonHours] = useState<number>(24);
+
+  // Payoff / Live 72h Candle Replay state
+  const [chartMode, setChartMode] = useState<ChartMode>("payoff");
+  const [klinesByAsset, setKlinesByAsset] = useState<Partial<Record<SupportedAsset, OhlcvCandle[]>>>({});
+  const [loadingKlines, setLoadingKlines] = useState(false);
+  const [klinesError, setKlinesError] = useState<string | null>(null);
+
+  // Share button feedback
+  const [copiedShare, setCopiedShare] = useState(false);
 
   // Execution ticket state
   const [tradeAmountUsdc, setTradeAmountUsdc] = useState<number>(5);
@@ -111,20 +159,39 @@ export function PerpHedgeTerminal({
     [markets, selectedMarketPda],
   );
 
-  // Sync entry price & vol when switching asset (unless manually locked)
+  // Fetch & cache real 72h Binance Futures 1h OHLCV candles for the active asset
+  useEffect(() => {
+    if (klinesByAsset[selectedAsset]) return;
+    let cancelled = false;
+    setLoadingKlines(true);
+    setKlinesError(null);
+    fetchBinancePerpKlines(selectedAsset, 72, { timeoutMs: 6_000 })
+      .then((candles) => {
+        if (cancelled) return;
+        setKlinesByAsset((prev) => ({ ...prev, [selectedAsset]: candles }));
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setKlinesError(err instanceof Error ? err.message : "Failed to load 72h candles");
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingKlines(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedAsset, klinesByAsset]);
+
+  // Sync entry price & vol when switching asset or venue (unless manually locked)
   useEffect(() => {
     setAnnualVolPct(Math.round(DEFAULT_VOL[selectedAsset] * 100));
     if (!entryLocked) {
-      const s =
-        perpFeeds[selectedAsset]?.markPrice ??
-        pythPrices[selectedAsset]?.price ??
-        DEFAULT_SPOT[selectedAsset];
-      setEntryPrice(Number(s.toFixed(s >= 1000 ? 2 : 4)));
+      setEntryPrice(Number(liveSpot.toFixed(liveSpot >= 1000 ? 2 : 4)));
       setStrikePrice(
-        s >= 1000 ? Math.round((s * 0.95) / 100) * 100 : Math.round(s * 0.95),
+        liveSpot >= 1000 ? Math.round((liveSpot * 0.95) / 100) * 100 : Math.round(liveSpot * 0.95),
       );
     }
-  }, [selectedAsset, entryLocked, perpFeeds, pythPrices]);
+  }, [selectedAsset, selectedVenue, entryLocked, liveSpot]);
 
   // Sync strike/horizon/direction only when selected market matches the active perp asset
   useEffect(() => {
@@ -211,6 +278,32 @@ export function PerpHedgeTerminal({
     }
   }, [selectedMarket, execDirection, tradeAmountUsdc]);
 
+  const shareUrl = useMemo(
+    () =>
+      buildShareUrl({
+        tab: "hedge",
+        asset: selectedAsset,
+        side,
+        lev: leverage,
+        notional: Math.round(notionalUsd),
+        market: selectedMarket?.pda,
+      }),
+    [selectedAsset, side, leverage, notionalUsd, selectedMarket?.pda],
+  );
+
+  const xShareUrl = useMemo(() => {
+    const liqStr = analysis ? fmtPrice(analysis.liquidation.liquidationPrice) : "—";
+    const effLevStr = analysis ? `${analysis.effectiveLeverage.toFixed(1)}x` : "";
+    const text = `Hedging my ${leverage}x ${selectedAsset} ${side.toUpperCase()} perp (liq ${liqStr}) with ${effLevStr} liquidation-free binary leverage on @GaussPerp (Solana pm-AMM):`;
+    return buildXIntentUrl(text, shareUrl);
+  }, [analysis, leverage, selectedAsset, side, shareUrl]);
+
+  const handleCopyShareLink = async () => {
+    await navigator.clipboard.writeText(shareUrl).catch(() => {});
+    setCopiedShare(true);
+    setTimeout(() => setCopiedShare(false), 1800);
+  };
+
   const handleExecuteSwap = async () => {
     if (!wallet.client || !wallet.provider || !wallet.publicKey || !selectedMarket) {
       setTxError("Wallet or live Devnet market not ready.");
@@ -296,57 +389,48 @@ export function PerpHedgeTerminal({
     }
   };
 
-  // Interactive SVG Payoff Curves: Unhedged Perp PnL vs GaussPerp Hedged PnL across S_T
+  // Terminal Payoff Curve powered directly by @gaussperp/core computeTerminalPayoffCurve (41 pts)
   const payoffSvg = useMemo(() => {
     if (!analysis) return null;
-    const minP = safeEntry * 0.72;
-    const maxP = safeEntry * 1.28;
-    const steps = 64;
-    const qty = notionalUsd / safeEntry;
-    const liq = analysis.liquidation.liquidationPrice;
-    const maxLoss = -analysis.liquidation.initialMarginUsd;
     const hedgeCost = Math.min(analysis.optimalHedgeUsdc, analysis.liquidation.initialMarginUsd * 0.85);
-    const hedgePayout = analysis.expectedHedgePayoutUsd;
-
-    const ptsUnhedged: Array<{ s: number; pnl: number }> = [];
-    const ptsHedged: Array<{ s: number; pnl: number }> = [];
-    let minY = maxLoss * 1.15;
-    let maxY = analysis.liquidation.initialMarginUsd * 1.5;
-
-    for (let i = 0; i <= steps; i++) {
-      const s = minP + ((maxP - minP) * i) / steps;
-      const rawPerp = side === "long" ? qty * (s - safeEntry) : qty * (safeEntry - s);
-      const isLiq = side === "long" ? s <= liq : s >= liq;
-      const unhedged = isLiq ? maxLoss : Math.max(maxLoss, rawPerp);
-
-      const yesWins = marketDirection === "above" ? s > safeStrike : s < safeStrike;
-      const hedgeWins = analysis.hedgeSide === "yes" ? yesWins : !yesWins;
-      const hedgeNet = (hedgeWins ? hedgePayout : 0) - hedgeCost;
-      const hedged = unhedged + hedgeNet;
-
-      ptsUnhedged.push({ s, pnl: unhedged });
-      ptsHedged.push({ s, pnl: hedged });
-      if (unhedged < minY) minY = unhedged;
-      if (hedged < minY) minY = hedged;
-      if (unhedged > maxY) maxY = unhedged;
-      if (hedged > maxY) maxY = hedged;
-    }
+    const curve = computeTerminalPayoffCurve({
+      side,
+      entryPrice: safeEntry,
+      notionalUsd: Math.max(100, notionalUsd),
+      leverage: Math.max(1, Math.min(50, leverage)),
+      maintenanceMarginRate: effectiveMmr,
+      strikePrice: safeStrike,
+      marketDirection,
+      hedgeSide: analysis.hedgeSide,
+      hedgeCostUsdc: hedgeCost,
+      payoutTokens: analysis.expectedHedgePayoutUsd,
+      steps: 41,
+      rangePct: 0.25,
+    });
 
     const W = 560;
     const H = 195;
-    const padL = 56;
+    const padL = 58;
     const padR = 16;
     const padT = 16;
-    const padB = 28;
+    const padB = 26;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
-    const sx = (s: number) => padL + ((s - minP) / (maxP - minP)) * plotW;
+    const minY = curve.minPnlUsd * 1.08;
+    const maxY = Math.max(curve.maxPnlUsd * 1.05, analysis.liquidation.initialMarginUsd * 0.5);
+
+    const sx = (s: number) =>
+      padL + ((s - curve.minSpot) / Math.max(curve.maxSpot - curve.minSpot, 1e-6)) * plotW;
     const sy = (y: number) => padT + ((maxY - y) / Math.max(maxY - minY, 1)) * plotH;
 
-    const toPath = (arr: Array<{ s: number; pnl: number }>) =>
-      arr
-        .map((pt, i) => `${i === 0 ? "M" : "L"}${sx(pt.s).toFixed(1)},${sy(pt.pnl).toFixed(1)}`)
-        .join(" ");
+    const unhedgedPath = curve.points
+      .map((pt, i) => `${i === 0 ? "M" : "L"}${sx(pt.spot).toFixed(1)},${sy(pt.unhedgedPnlUsd).toFixed(1)}`)
+      .join(" ");
+    const hedgedPath = curve.points
+      .map((pt, i) => `${i === 0 ? "M" : "L"}${sx(pt.spot).toFixed(1)},${sy(pt.hedgedPnlUsd).toFixed(1)}`)
+      .join(" ");
+
+    const clampSpot = (p: number) => Math.min(Math.max(p, curve.minSpot), curve.maxSpot);
 
     return {
       W,
@@ -356,17 +440,134 @@ export function PerpHedgeTerminal({
       padT,
       padB,
       zeroY: sy(0),
-      liqX: sx(Math.min(Math.max(liq, minP), maxP)),
-      strikeX: sx(Math.min(Math.max(safeStrike, minP), maxP)),
-      spotX: sx(Math.min(Math.max(liveSpot, minP), maxP)),
-      unhedgedPath: toPath(ptsUnhedged),
-      hedgedPath: toPath(ptsHedged),
-      minP,
-      maxP,
+      liqX: sx(clampSpot(curve.liquidationPrice)),
+      strikeX: sx(clampSpot(safeStrike)),
+      spotX: sx(clampSpot(liveSpot)),
+      unhedgedPath,
+      hedgedPath,
+      minP: curve.minSpot,
+      maxP: curve.maxSpot,
       minY,
       maxY,
     };
-  }, [analysis, safeEntry, notionalUsd, side, marketDirection, safeStrike, liveSpot]);
+  }, [analysis, safeEntry, notionalUsd, leverage, effectiveMmr, side, marketDirection, safeStrike, liveSpot]);
+
+  // Real Live 72-Hour Wick-Out Backtest powered by @gaussperp/core simulateWickOutBacktest
+  const backtest = useMemo(() => {
+    const candles = klinesByAsset[selectedAsset];
+    if (!analysis || !candles || candles.length === 0) return null;
+    const hedgeCost = Math.min(analysis.optimalHedgeUsdc, analysis.liquidation.initialMarginUsd * 0.85);
+    try {
+      return simulateWickOutBacktest(candles, {
+        side,
+        notionalUsd: Math.max(100, notionalUsd),
+        leverage: Math.max(1, Math.min(50, leverage)),
+        entryPrice: safeEntry,
+        anchorToEntry: true,
+        maintenanceMarginRate: effectiveMmr,
+        fundingRateApr: liveFundingApr,
+        fundingIsBorrowCost,
+        strikePrice: safeStrike,
+        marketDirection,
+        hedgeSide: analysis.hedgeSide,
+        hedgeCostUsdc: hedgeCost,
+        payoutTokens: analysis.expectedHedgePayoutUsd,
+      });
+    } catch {
+      return null;
+    }
+  }, [
+    klinesByAsset,
+    selectedAsset,
+    analysis,
+    side,
+    notionalUsd,
+    leverage,
+    safeEntry,
+    effectiveMmr,
+    liveFundingApr,
+    fundingIsBorrowCost,
+    safeStrike,
+    marketDirection,
+  ]);
+
+  const replaySvg = useMemo(() => {
+    if (!backtest || backtest.points.length === 0) return null;
+    const pts = backtest.points;
+    let minP = Math.min(backtest.liquidationPrice, backtest.entryPrice);
+    let maxP = Math.max(backtest.liquidationPrice, backtest.entryPrice);
+    for (const p of pts) {
+      if (p.low < minP) minP = p.low;
+      if (p.high > maxP) maxP = p.high;
+    }
+    if (safeStrike >= minP * 0.85 && safeStrike <= maxP * 1.15) {
+      minP = Math.min(minP, safeStrike);
+      maxP = Math.max(maxP, safeStrike);
+    }
+    const span = Math.max(maxP - minP, backtest.entryPrice * 0.02);
+    minP -= span * 0.08;
+    maxP += span * 0.08;
+
+    const W = 560;
+    const H = 195;
+    const padL = 58;
+    const padR = 16;
+    const padT = 16;
+    const padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const sx = (idx: number) =>
+      padL + (pts.length <= 1 ? 0.5 : idx / (pts.length - 1)) * plotW;
+    const sy = (price: number) => padT + ((maxP - price) / Math.max(maxP - minP, 1e-6)) * plotH;
+
+    const closePath = pts
+      .map((p, i) => `${i === 0 ? "M" : "L"}${sx(i).toFixed(1)},${sy(p.close).toFixed(1)}`)
+      .join(" ");
+
+    const liqIdx = backtest.liquidationCandleIndex;
+    const liqPoint = liqIdx !== null ? pts[liqIdx] : null;
+    const liqMarkX = liqIdx !== null ? sx(liqIdx) : null;
+    const liqMarkY = liqPoint ? sy(side === "long" ? liqPoint.low : liqPoint.high) : null;
+
+    const strikeInView = safeStrike >= minP && safeStrike <= maxP;
+    const firstTime = new Date(pts[0].openTimeMs).toLocaleDateString([], {
+      month: "short",
+      day: "numeric",
+    });
+    const lastTime = new Date(pts[pts.length - 1].closeTimeMs).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+
+    return {
+      W,
+      H,
+      padL,
+      padR,
+      padT,
+      padB,
+      minP,
+      maxP,
+      entryY: sy(backtest.entryPrice),
+      liqY: sy(backtest.liquidationPrice),
+      strikeY: strikeInView ? sy(safeStrike) : null,
+      closePath,
+      candles: pts.map((p, i) => ({
+        x: sx(i),
+        yHigh: sy(p.high),
+        yLow: sy(p.low),
+        bull: p.close >= p.open,
+        liq: p.isLiquidated,
+      })),
+      liqMarkX,
+      liqMarkY,
+      firstTime,
+      lastTime,
+    };
+  }, [backtest, safeStrike, side]);
+
+  const jupQuote = assetFeed?.venues.jupiter;
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -385,6 +586,69 @@ export function PerpHedgeTerminal({
             <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
               PILLAR 1
             </span>
+          </div>
+
+          {/* Perp Venue Selector (Solana-native Jupiter Perps + Hyperliquid + Binance + Blended) */}
+          <div className="mt-3">
+            <div className="flex items-center justify-between">
+              <label className="font-mono text-[10px] uppercase text-slate-400">
+                Perp Venue Feed
+              </label>
+              <span className="font-mono text-[10px] text-slate-400 tabular-nums">
+                {selectedVenue === "jupiter" && jupQuote
+                  ? `${side === "short" ? "Short" : "Long"} Borrow ${(liveFundingApr * 100).toFixed(2)}% APR`
+                  : `Funding ${liveFundingApr >= 0 ? "+" : ""}${(liveFundingApr * 100).toFixed(2)}% APR`}
+              </span>
+            </div>
+            <div className="mt-1 grid grid-cols-4 gap-1">
+              {(
+                [
+                  { id: "blended", label: "Blended" },
+                  { id: "jupiter", label: "Jup (SOL)" },
+                  { id: "hyperliquid", label: "Hyperliq" },
+                  { id: "binance", label: "Binance" },
+                ] as const
+              ).map((v) => {
+                const available =
+                  v.id === "blended" || Boolean(assetFeed?.venues[v.id]);
+                const active = selectedVenue === v.id;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    disabled={!available}
+                    onClick={() => {
+                      setEntryLocked(false);
+                      setSelectedVenue(v.id);
+                    }}
+                    className={`rounded border py-1 font-mono text-[10px] font-semibold transition-colors disabled:opacity-40 ${
+                      active
+                        ? v.id === "jupiter"
+                          ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200"
+                          : "border-cyan-500/60 bg-cyan-500/15 text-cyan-200"
+                        : "border-slate-800 bg-[#07090D] text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                );
+              })}
+            </div>
+            {selectedVenue === "jupiter" && jupQuote && (
+              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 rounded border border-emerald-500/25 bg-emerald-500/5 px-2 py-1 font-mono text-[10px] tabular-nums text-emerald-300/90">
+                <span>
+                  JUP {selectedAsset} {fmtPrice(jupQuote.markPrice)}
+                </span>
+                <span>
+                  Util {jupQuote.longUtilizationPct?.toFixed(1) ?? "—"}%L /{" "}
+                  {jupQuote.shortUtilizationPct?.toFixed(1) ?? "—"}%S
+                </span>
+                <span>
+                  {jupQuote.openFeeBps != null ? `${jupQuote.openFeeBps.toFixed(0)}bps` : "6bps"} ·{" "}
+                  {jupQuote.volume24hUsd != null ? fmtUsd(jupQuote.volume24hUsd, 1) : "—"}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Asset & Side */}
@@ -614,6 +878,38 @@ export function PerpHedgeTerminal({
               </div>
             </div>
           </div>
+
+          {/* 1-Click Shareable Deep-Link Strip */}
+          <div className="mt-3 flex items-center gap-2 border-t border-slate-800/70 pt-3">
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded border border-slate-700 bg-[#07090D] py-1.5 font-mono text-[10px] font-semibold text-slate-200 transition-colors hover:border-cyan-500/50 hover:text-cyan-200"
+              title="Copy pre-configured deep link to this hedge setup"
+            >
+              {copiedShare ? (
+                <>
+                  <Check className="h-3 w-3 text-emerald-400" />
+                  <span className="text-emerald-300">Share Link Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3 w-3 text-cyan-400" />
+                  <span>Copy Share Link</span>
+                </>
+              )}
+            </button>
+            <a
+              href={xShareUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-center gap-1.5 rounded border border-slate-700 bg-[#07090D] px-3 py-1.5 font-mono text-[10px] font-semibold text-slate-200 transition-colors hover:border-cyan-500/50 hover:text-cyan-200"
+              title="Share pre-configured hedge link on X"
+            >
+              <Share2 className="h-3 w-3 text-cyan-400" />
+              <span>Share on X</span>
+            </a>
+          </div>
         </div>
 
         {/* Live Devnet pm-AMM Market Selector */}
@@ -702,7 +998,7 @@ export function PerpHedgeTerminal({
             </div>
           )}
 
-          <div className="mt-3 max-h-[260px] space-y-1.5 overflow-y-auto pr-1">
+          <div className="mt-3 max-h-[250px] space-y-1.5 overflow-y-auto pr-1">
             {markets.length === 0 ? (
               <div className="rounded border border-slate-800/80 bg-[#07090D] p-3 font-mono text-xs text-slate-400">
                 {loadingMarkets
@@ -749,7 +1045,7 @@ export function PerpHedgeTerminal({
         </div>
       </section>
 
-      {/* RIGHT 8 COLS: Quantitative Risk Engine + Payoff Chart + Atomic Execution Ticket */}
+      {/* RIGHT 8 COLS: Quantitative Risk Engine + Payoff/72h Replay Card + Atomic Execution Ticket */}
       <section className="space-y-4 lg:col-span-8">
         {/* Top Quantitative Telemetry Strip */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -813,172 +1109,445 @@ export function PerpHedgeTerminal({
           </div>
         </div>
 
-        {/* Convex Payoff Diagram (SVG) */}
+        {/* Payoff Cliff & Live 72h Wick-Out Replay Card */}
         <div className="rounded-md border border-slate-800/90 bg-[#0D1117] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-100">
-                Liquidation Cliff vs GaussPerp Convex Hedge Payoff
-              </h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-100">
+                  {chartMode === "payoff"
+                    ? "Liquidation Cliff vs GaussPerp Convex Hedge Payoff"
+                    : `Live 72h ${selectedAsset}-PERP Wick-Out Stress Test`}
+                </h3>
+                {backtest && (
+                  <span
+                    className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                      backtest.unhedgedLiquidated
+                        ? "border-rose-500/40 bg-rose-500/15 text-rose-300"
+                        : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                    }`}
+                  >
+                    {backtest.unhedgedLiquidated
+                      ? backtest.hedgePaidOut
+                        ? "72H WICK: LIQUIDATED → HEDGED"
+                        : "72H WICK: UNHEDGED LIQUIDATED"
+                      : "72H WICK: SURVIVED"}
+                  </span>
+                )}
+              </div>
               <p className="text-[11px] text-slate-400">
-                Binary outcome tokens pay 1.00 mUSDC on adverse settlement with ZERO liquidation
-                price and ZERO funding carry
+                {chartMode === "payoff"
+                  ? "Binary outcome tokens pay 1.00 mUSDC on adverse settlement with ZERO liquidation price and ZERO funding carry"
+                  : `Real Binance 1h OHLCV wicks (${klinesByAsset[selectedAsset]?.length ?? 72}h, anchored to entry ${fmtPrice(safeEntry)}) · Drag leverage slider to stress-test`}
               </p>
             </div>
-            <div className="flex items-center gap-3 font-mono text-[10px]">
-              <span className="flex items-center gap-1.5 text-rose-400">
-                <span className="h-0.5 w-3 bg-rose-400" /> Unhedged Perp
-              </span>
-              <span className="flex items-center gap-1.5 text-emerald-400">
-                <span className="h-0.5 w-3 bg-emerald-400" /> GaussPerp Hedged
-              </span>
-              <span className="flex items-center gap-1.5 text-amber-400">
-                <span className="h-2.5 w-0.5 bg-amber-400" /> P_liq
-              </span>
-              <span className="flex items-center gap-1.5 text-cyan-400">
-                <span className="h-2.5 w-0.5 bg-cyan-400" /> Strike K
-              </span>
+
+            <div className="flex items-center gap-1 rounded border border-slate-800 bg-[#07090D] p-0.5 font-mono text-[10px]">
+              <button
+                type="button"
+                onClick={() => setChartMode("payoff")}
+                className={`rounded px-2 py-1 font-semibold transition-colors ${
+                  chartMode === "payoff"
+                    ? "bg-cyan-500/20 text-cyan-200"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                Terminal Payoff Curve
+              </button>
+              <button
+                type="button"
+                onClick={() => setChartMode("replay")}
+                className={`flex items-center gap-1 rounded px-2 py-1 font-semibold transition-colors ${
+                  chartMode === "replay"
+                    ? "bg-emerald-500/20 text-emerald-200"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <Activity className="h-3 w-3" />
+                <span>Live 72h Candle Replay</span>
+              </button>
             </div>
           </div>
 
-          {payoffSvg && (
-            <div className="mt-3 overflow-x-auto">
-              <svg
-                viewBox={`0 0 ${payoffSvg.W} ${payoffSvg.H}`}
-                className="h-[195px] w-full min-w-[460px]"
-                role="img"
-                aria-label="Perp unhedged versus GaussPerp hedged payoff curve"
-              >
-                {/* Gridlines */}
-                <line
-                  x1={payoffSvg.padL}
-                  y1={payoffSvg.zeroY}
-                  x2={payoffSvg.W - payoffSvg.padR}
-                  y2={payoffSvg.zeroY}
-                  stroke="#334155"
-                  strokeWidth="1"
-                  strokeDasharray="3 3"
-                />
-                {/* Spot vertical */}
-                <line
-                  x1={payoffSvg.spotX}
-                  y1={payoffSvg.padT}
-                  x2={payoffSvg.spotX}
-                  y2={payoffSvg.H - payoffSvg.padB}
-                  stroke="#94a3b8"
-                  strokeOpacity="0.4"
-                  strokeDasharray="2 3"
-                />
-                {/* Strike K vertical */}
-                <line
-                  x1={payoffSvg.strikeX}
-                  y1={payoffSvg.padT}
-                  x2={payoffSvg.strikeX}
-                  y2={payoffSvg.H - payoffSvg.padB}
-                  stroke="#22d3ee"
-                  strokeWidth="1"
-                  strokeOpacity="0.65"
-                  strokeDasharray="3 2"
-                />
-                {/* Liquidation vertical */}
-                <line
-                  x1={payoffSvg.liqX}
-                  y1={payoffSvg.padT}
-                  x2={payoffSvg.liqX}
-                  y2={payoffSvg.H - payoffSvg.padB}
-                  stroke="#f59e0b"
-                  strokeWidth="1.2"
-                  strokeDasharray="4 2"
-                />
-                {/* Unhedged Perp Curve */}
-                <path
-                  d={payoffSvg.unhedgedPath}
-                  fill="none"
-                  stroke="#f43f5e"
-                  strokeWidth="1.8"
-                  strokeOpacity="0.85"
-                />
-                {/* Hedged Curve */}
-                <path
-                  d={payoffSvg.hedgedPath}
-                  fill="none"
-                  stroke="#10b981"
-                  strokeWidth="2.4"
-                />
+          {chartMode === "payoff" && payoffSvg && (
+            <>
+              <div className="mt-2 flex flex-wrap items-center gap-3 font-mono text-[10px]">
+                <span className="flex items-center gap-1.5 text-rose-400">
+                  <span className="h-0.5 w-3 bg-rose-400" /> Unhedged Perp
+                </span>
+                <span className="flex items-center gap-1.5 text-emerald-400">
+                  <span className="h-0.5 w-3 bg-emerald-400" /> GaussPerp Hedged
+                </span>
+                <span className="flex items-center gap-1.5 text-amber-400">
+                  <span className="h-2.5 w-0.5 bg-amber-400" /> P_liq
+                </span>
+                <span className="flex items-center gap-1.5 text-cyan-400">
+                  <span className="h-2.5 w-0.5 bg-cyan-400" /> Strike K
+                </span>
+              </div>
 
-                {/* Axis labels */}
-                <text
-                  x={payoffSvg.padL - 6}
-                  y={payoffSvg.zeroY + 3}
-                  textAnchor="end"
-                  fill="#94a3b8"
-                  fontSize="9"
-                  fontFamily="JetBrains Mono, monospace"
+              <div className="mt-2 overflow-x-auto">
+                <svg
+                  viewBox={`0 0 ${payoffSvg.W} ${payoffSvg.H}`}
+                  className="h-[195px] w-full min-w-[460px]"
+                  role="img"
+                  aria-label="Perp unhedged versus GaussPerp hedged payoff curve"
                 >
-                  $0
-                </text>
-                <text
-                  x={payoffSvg.padL - 6}
-                  y={payoffSvg.padT + 8}
-                  textAnchor="end"
-                  fill="#10b981"
-                  fontSize="9"
-                  fontFamily="JetBrains Mono, monospace"
-                >
-                  +{fmtUsd(payoffSvg.maxY, 0)}
-                </text>
-                <text
-                  x={payoffSvg.padL - 6}
-                  y={payoffSvg.H - payoffSvg.padB}
-                  textAnchor="end"
-                  fill="#f43f5e"
-                  fontSize="9"
-                  fontFamily="JetBrains Mono, monospace"
-                >
-                  {fmtUsd(payoffSvg.minY, 0)}
-                </text>
+                  <line
+                    x1={payoffSvg.padL}
+                    y1={payoffSvg.zeroY}
+                    x2={payoffSvg.W - payoffSvg.padR}
+                    y2={payoffSvg.zeroY}
+                    stroke="#334155"
+                    strokeWidth="1"
+                    strokeDasharray="3 3"
+                  />
+                  <line
+                    x1={payoffSvg.spotX}
+                    y1={payoffSvg.padT}
+                    x2={payoffSvg.spotX}
+                    y2={payoffSvg.H - payoffSvg.padB}
+                    stroke="#94a3b8"
+                    strokeOpacity="0.4"
+                    strokeDasharray="2 3"
+                  />
+                  <line
+                    x1={payoffSvg.strikeX}
+                    y1={payoffSvg.padT}
+                    x2={payoffSvg.strikeX}
+                    y2={payoffSvg.H - payoffSvg.padB}
+                    stroke="#22d3ee"
+                    strokeWidth="1"
+                    strokeOpacity="0.65"
+                    strokeDasharray="3 2"
+                  />
+                  <line
+                    x1={payoffSvg.liqX}
+                    y1={payoffSvg.padT}
+                    x2={payoffSvg.liqX}
+                    y2={payoffSvg.H - payoffSvg.padB}
+                    stroke="#f59e0b"
+                    strokeWidth="1.2"
+                    strokeDasharray="4 2"
+                  />
+                  <path
+                    d={payoffSvg.unhedgedPath}
+                    fill="none"
+                    stroke="#f43f5e"
+                    strokeWidth="1.8"
+                    strokeOpacity="0.85"
+                  />
+                  <path
+                    d={payoffSvg.hedgedPath}
+                    fill="none"
+                    stroke="#10b981"
+                    strokeWidth="2.4"
+                  />
 
-                <text
-                  x={payoffSvg.liqX}
-                  y={payoffSvg.padT + 10}
-                  textAnchor="middle"
-                  fill="#fbbf24"
-                  fontSize="9"
-                  fontFamily="JetBrains Mono, monospace"
+                  <text
+                    x={payoffSvg.padL - 6}
+                    y={payoffSvg.zeroY + 3}
+                    textAnchor="end"
+                    fill="#94a3b8"
+                    fontSize="9"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    $0
+                  </text>
+                  <text
+                    x={payoffSvg.padL - 6}
+                    y={payoffSvg.padT + 8}
+                    textAnchor="end"
+                    fill="#10b981"
+                    fontSize="9"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    +{fmtUsd(payoffSvg.maxY, 0)}
+                  </text>
+                  <text
+                    x={payoffSvg.padL - 6}
+                    y={payoffSvg.H - payoffSvg.padB}
+                    textAnchor="end"
+                    fill="#f43f5e"
+                    fontSize="9"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    {fmtUsd(payoffSvg.minY, 0)}
+                  </text>
+
+                  <text
+                    x={payoffSvg.liqX}
+                    y={payoffSvg.padT + 10}
+                    textAnchor="middle"
+                    fill="#fbbf24"
+                    fontSize="9"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    LIQ {fmtPrice(analysis!.liquidation.liquidationPrice)}
+                  </text>
+                  <text
+                    x={payoffSvg.spotX}
+                    y={payoffSvg.H - 8}
+                    textAnchor="middle"
+                    fill="#22d3ee"
+                    fontSize="9"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    SPOT {fmtPrice(liveSpot)}
+                  </text>
+                  <text
+                    x={payoffSvg.padL}
+                    y={payoffSvg.H - 8}
+                    textAnchor="start"
+                    fill="#64748b"
+                    fontSize="9"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    {fmtPrice(payoffSvg.minP)}
+                  </text>
+                  <text
+                    x={payoffSvg.W - payoffSvg.padR}
+                    y={payoffSvg.H - 8}
+                    textAnchor="end"
+                    fill="#64748b"
+                    fontSize="9"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    {fmtPrice(payoffSvg.maxP)}
+                  </text>
+                </svg>
+              </div>
+            </>
+          )}
+
+          {chartMode === "replay" && (
+            <div className="mt-2">
+              {loadingKlines && !replaySvg ? (
+                <div className="flex h-[195px] items-center justify-center rounded border border-slate-800 bg-[#07090D] font-mono text-xs text-slate-400">
+                  Loading real 72h {selectedAsset}-PERP 1h OHLCV candles from Binance Futures…
+                </div>
+              ) : klinesError && !replaySvg ? (
+                <div className="flex h-[195px] items-center justify-center rounded border border-rose-500/30 bg-rose-500/5 font-mono text-xs text-rose-300">
+                  Unable to fetch 72h candles: {klinesError}
+                </div>
+              ) : replaySvg && backtest ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-3 font-mono text-[10px]">
+                    <span className="flex items-center gap-1.5 text-cyan-300">
+                      <span className="h-0.5 w-3 bg-cyan-300" /> 1h Close + High/Low Wicks
+                    </span>
+                    <span className="flex items-center gap-1.5 text-amber-400">
+                      <span className="h-0.5 w-3 bg-amber-400" /> P_liq ({fmtPrice(backtest.liquidationPrice)})
+                    </span>
+                    <span className="flex items-center gap-1.5 text-emerald-400">
+                      <span className="h-0.5 w-3 bg-emerald-400" /> Strike K ({fmtPrice(safeStrike)})
+                    </span>
+                    {backtest.unhedgedLiquidated && (
+                      <span className="flex items-center gap-1.5 text-rose-400">
+                        <span className="h-2 w-2 rounded-full bg-rose-500" /> Wick-Out Breach
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-2 overflow-x-auto">
+                    <svg
+                      viewBox={`0 0 ${replaySvg.W} ${replaySvg.H}`}
+                      className="h-[195px] w-full min-w-[460px]"
+                      role="img"
+                      aria-label="Live 72 hour OHLCV candle wick-out replay"
+                    >
+                      {/* Entry horizontal */}
+                      <line
+                        x1={replaySvg.padL}
+                        y1={replaySvg.entryY}
+                        x2={replaySvg.W - replaySvg.padR}
+                        y2={replaySvg.entryY}
+                        stroke="#475569"
+                        strokeWidth="1"
+                        strokeDasharray="2 3"
+                      />
+                      {/* Strike K horizontal */}
+                      {replaySvg.strikeY !== null && (
+                        <line
+                          x1={replaySvg.padL}
+                          y1={replaySvg.strikeY}
+                          x2={replaySvg.W - replaySvg.padR}
+                          y2={replaySvg.strikeY}
+                          stroke="#10b981"
+                          strokeWidth="1"
+                          strokeOpacity="0.65"
+                          strokeDasharray="3 2"
+                        />
+                      )}
+                      {/* Liquidation horizontal */}
+                      <line
+                        x1={replaySvg.padL}
+                        y1={replaySvg.liqY}
+                        x2={replaySvg.W - replaySvg.padR}
+                        y2={replaySvg.liqY}
+                        stroke="#f59e0b"
+                        strokeWidth="1.3"
+                        strokeDasharray="4 2"
+                      />
+
+                      {/* 72h Intraday High-Low Wicks */}
+                      {replaySvg.candles.map((c, idx) => (
+                        <line
+                          key={idx}
+                          x1={c.x}
+                          y1={c.yHigh}
+                          x2={c.x}
+                          y2={c.yLow}
+                          stroke={c.liq ? "#f43f5e" : c.bull ? "#10b981" : "#64748b"}
+                          strokeWidth="2.2"
+                          strokeOpacity={c.liq ? "0.75" : "0.6"}
+                        />
+                      ))}
+
+                      {/* Close Price Trajectory */}
+                      <path
+                        d={replaySvg.closePath}
+                        fill="none"
+                        stroke="#22d3ee"
+                        strokeWidth="1.6"
+                      />
+
+                      {/* Liquidation Impact Ring */}
+                      {replaySvg.liqMarkX !== null && replaySvg.liqMarkY !== null && (
+                        <g>
+                          <circle
+                            cx={replaySvg.liqMarkX}
+                            cy={replaySvg.liqMarkY}
+                            r="6.5"
+                            fill="#f43f5e"
+                            fillOpacity="0.25"
+                            stroke="#f43f5e"
+                            strokeWidth="1.6"
+                          />
+                          <circle
+                            cx={replaySvg.liqMarkX}
+                            cy={replaySvg.liqMarkY}
+                            r="2.4"
+                            fill="#fb7185"
+                          />
+                        </g>
+                      )}
+
+                      {/* Y-axis labels */}
+                      <text
+                        x={replaySvg.padL - 6}
+                        y={replaySvg.padT + 8}
+                        textAnchor="end"
+                        fill="#94a3b8"
+                        fontSize="9"
+                        fontFamily="JetBrains Mono, monospace"
+                      >
+                        {fmtPrice(replaySvg.maxP)}
+                      </text>
+                      <text
+                        x={replaySvg.padL - 6}
+                        y={replaySvg.liqY + 3}
+                        textAnchor="end"
+                        fill="#fbbf24"
+                        fontSize="9"
+                        fontFamily="JetBrains Mono, monospace"
+                      >
+                        {fmtPrice(backtest.liquidationPrice)}
+                      </text>
+                      <text
+                        x={replaySvg.padL - 6}
+                        y={replaySvg.H - replaySvg.padB}
+                        textAnchor="end"
+                        fill="#94a3b8"
+                        fontSize="9"
+                        fontFamily="JetBrains Mono, monospace"
+                      >
+                        {fmtPrice(replaySvg.minP)}
+                      </text>
+
+                      {/* X-axis labels */}
+                      <text
+                        x={replaySvg.padL}
+                        y={replaySvg.H - 8}
+                        textAnchor="start"
+                        fill="#64748b"
+                        fontSize="9"
+                        fontFamily="JetBrains Mono, monospace"
+                      >
+                        -72h ({replaySvg.firstTime})
+                      </text>
+                      <text
+                        x={replaySvg.W - replaySvg.padR}
+                        y={replaySvg.H - 8}
+                        textAnchor="end"
+                        fill="#22d3ee"
+                        fontSize="9"
+                        fontFamily="JetBrains Mono, monospace"
+                      >
+                        NOW ({replaySvg.lastTime}) · {fmtPrice(backtest.terminalClosePrice)}
+                      </text>
+                    </svg>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          )}
+
+          {/* Compact 72h Backtest Telemetry Footer (visible in both modes for instant leverage feedback) */}
+          {backtest && (
+            <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-slate-800/80 pt-2.5 font-mono text-[10px] tabular-nums sm:grid-cols-4">
+              <div className="rounded border border-slate-800/80 bg-[#07090D] px-2.5 py-1.5">
+                <div className="text-[9px] text-slate-500">WORST 72H WICK</div>
+                <div
+                  className={`font-semibold ${
+                    backtest.unhedgedLiquidated ? "text-rose-400" : "text-slate-200"
+                  }`}
                 >
-                  LIQ {fmtPrice(analysis!.liquidation.liquidationPrice)}
-                </text>
-                <text
-                  x={payoffSvg.spotX}
-                  y={payoffSvg.H - 8}
-                  textAnchor="middle"
-                  fill="#22d3ee"
-                  fontSize="9"
-                  fontFamily="JetBrains Mono, monospace"
+                  {fmtPrice(backtest.worstWickPrice)} ({backtest.worstWickPct >= 0 ? "+" : ""}
+                  {backtest.worstWickPct.toFixed(2)}%)
+                </div>
+              </div>
+              <div className="rounded border border-slate-800/80 bg-[#07090D] px-2.5 py-1.5">
+                <div className="text-[9px] text-slate-500">UNHEDGED 72H PNL</div>
+                <div
+                  className={`font-semibold ${
+                    backtest.unhedgedFinalPnlUsd >= 0 ? "text-emerald-400" : "text-rose-400"
+                  }`}
                 >
-                  SPOT {fmtPrice(liveSpot)}
-                </text>
-                <text
-                  x={payoffSvg.padL}
-                  y={payoffSvg.H - 8}
-                  textAnchor="start"
-                  fill="#64748b"
-                  fontSize="9"
-                  fontFamily="JetBrains Mono, monospace"
+                  {fmtUsd(backtest.unhedgedFinalPnlUsd, 0)}
+                  {backtest.liquidationCandleIndex !== null
+                    ? ` (Hr ${backtest.liquidationCandleIndex + 1})`
+                    : ""}
+                </div>
+              </div>
+              <div className="rounded border border-slate-800/80 bg-[#07090D] px-2.5 py-1.5">
+                <div className="text-[9px] text-slate-500">HEDGED 72H PNL</div>
+                <div
+                  className={`font-semibold ${
+                    backtest.hedgedFinalPnlUsd >= 0 ? "text-emerald-400" : "text-amber-300"
+                  }`}
                 >
-                  {fmtPrice(payoffSvg.minP)}
-                </text>
-                <text
-                  x={payoffSvg.W - payoffSvg.padR}
-                  y={payoffSvg.H - 8}
-                  textAnchor="end"
-                  fill="#64748b"
-                  fontSize="9"
-                  fontFamily="JetBrains Mono, monospace"
+                  {fmtUsd(backtest.hedgedFinalPnlUsd, 0)}{" "}
+                  <span className="font-normal text-slate-500">
+                    ({backtest.hedgePaidOut ? "ITM" : "OTM"})
+                  </span>
+                </div>
+              </div>
+              <div className="rounded border border-slate-800/80 bg-[#07090D] px-2.5 py-1.5">
+                <div className="text-[9px] text-slate-500">DRAWDOWN SAVED</div>
+                <div
+                  className={`font-semibold ${
+                    backtest.drawdownSavedUsd > 0 ? "text-emerald-400" : "text-slate-300"
+                  }`}
                 >
-                  {fmtPrice(payoffSvg.maxP)}
-                </text>
-              </svg>
+                  {backtest.drawdownSavedUsd > 0
+                    ? `+${fmtUsd(backtest.drawdownSavedUsd, 0)}`
+                    : fmtUsd(backtest.netHedgeBenefitUsd, 0)}{" "}
+                  <span className="font-normal text-slate-500">
+                    · Carry {fmtUsd(backtest.totalFundingCostUsd, 1)}
+                  </span>
+                </div>
+              </div>
             </div>
           )}
         </div>

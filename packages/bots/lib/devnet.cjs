@@ -33,6 +33,7 @@ const DEFAULT_KEYPAIR_PATH =
 const CONFIG_DIR = path.resolve(__dirname, "..", "config");
 const MARKETS_CONFIG_PATH = path.join(CONFIG_DIR, "markets.json");
 const E2E_PROOF_PATH = path.join(CONFIG_DIR, "e2e_proof.json");
+const LIFECYCLE_PROOFS_PATH = path.join(CONFIG_DIR, "lifecycle_proofs.json");
 const TRACTION_SNAPSHOT_PATH = path.join(CONFIG_DIR, "traction_snapshot.json");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -325,6 +326,7 @@ module.exports = {
   CONFIG_DIR,
   MARKETS_CONFIG_PATH,
   E2E_PROOF_PATH,
+  LIFECYCLE_PROOFS_PATH,
   TRACTION_SNAPSHOT_PATH,
   sleep,
   getRpcUrl,

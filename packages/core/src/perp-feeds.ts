@@ -1,22 +1,51 @@
 /**
- * Live Perpetual Futures Market-Data Client (Hyperliquid + Binance Futures)
- * with zero API keys, graceful single-venue fallback, and pure deterministic parsers.
+ * Live Perpetual Futures Market-Data Client (Jupiter Perps Solana + Hyperliquid + Binance Futures)
+ * with zero API keys, graceful single/multi-venue fallback, and pure deterministic parsers.
  */
 import {
   BINANCE_FUTURES_BASE_URL,
   HYPERLIQUID_INFO_URL,
+  JUPITER_PERPS_BASE_URL,
+  JUPITER_PERPS_MINTS,
   type SupportedAsset,
 } from "./constants";
 
+export type PerpVenue = "jupiter" | "hyperliquid" | "binance";
+
+export type PerpFeedSource =
+  | "jupiter+hyperliquid+binance"
+  | "jupiter+hyperliquid"
+  | "jupiter+binance"
+  | "hyperliquid+binance"
+  | "jupiter"
+  | "hyperliquid"
+  | "binance";
+
 export interface VenuePerpQuote {
-  venue: "hyperliquid" | "binance";
+  venue: PerpVenue;
   asset: SupportedAsset;
   markPrice: number;
   indexPrice: number;
-  /** Per-8h equivalent funding rate as decimal (0.0001 = 0.01% per 8h). */
+  /** Per-8h equivalent funding / borrow rate as decimal (0.0001 = 0.01% per 8h). */
   fundingRate8h: number;
-  /** Annualized funding rate as decimal (0.1095 = 10.95% APR). */
+  /** Annualized funding / long borrow rate as decimal (0.1095 = 10.95% APR). */
   fundingRateApr: number;
+  /** Short-side annualized borrow rate as decimal (Jupiter Perps). */
+  shortBorrowApr?: number | null;
+  /** Long pool utilization percentage 0..100 (Jupiter Perps). */
+  longUtilizationPct?: number | null;
+  /** Short pool utilization percentage 0..100 (Jupiter Perps). */
+  shortUtilizationPct?: number | null;
+  /** Position open fee in bps (e.g., 6 bps = 0.06% on Jupiter Perps). */
+  openFeeBps?: number | null;
+  /** 24h high price in USD (Jupiter Perps). */
+  high24h?: number | null;
+  /** 24h low price in USD (Jupiter Perps). */
+  low24h?: number | null;
+  /** Long available liquidity in USD (Jupiter Perps). */
+  longAvailableLiquidityUsd?: number | null;
+  /** Short available liquidity in USD (Jupiter Perps). */
+  shortAvailableLiquidityUsd?: number | null;
   openInterestUsd: number | null;
   volume24hUsd: number | null;
   premiumBps: number;
@@ -31,8 +60,9 @@ export interface PerpMarketSnapshot {
   openInterestUsd: number | null;
   volume24hUsd: number | null;
   premiumBps: number;
-  source: "hyperliquid+binance" | "hyperliquid" | "binance";
+  source: PerpFeedSource;
   venues: {
+    jupiter?: VenuePerpQuote;
     hyperliquid?: VenuePerpQuote;
     binance?: VenuePerpQuote;
   };
@@ -59,12 +89,92 @@ interface BinancePremiumIndex {
   lastFundingRate: string;
 }
 
+interface JupiterMarketStats {
+  price?: string | number;
+  priceChange24H?: string | number;
+  priceHigh24H?: string | number;
+  priceLow24H?: string | number;
+  volume?: string | number;
+}
+
+interface JupiterPoolInfo {
+  longAvailableLiquidity?: string | number;
+  longBorrowRatePercent?: string | number;
+  longUtilizationPercent?: string | number;
+  shortAvailableLiquidity?: string | number;
+  shortBorrowRatePercent?: string | number;
+  shortUtilizationPercent?: string | number;
+  openFeePercent?: string | number;
+}
+
 const ASSETS: SupportedAsset[] = ["SOL", "BTC", "ETH"];
 const BINANCE_SYMBOLS: Record<SupportedAsset, string> = {
   SOL: "SOLUSDT",
   BTC: "BTCUSDT",
   ETH: "ETHUSDT",
 };
+
+function finiteOrNull(value: unknown): number | null {
+  if (value === undefined || value === null || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Pure parser for Solana-native Jupiter Perps `/v1/market-stats` + `/v1/pool-info` responses.
+ * Note: Jupiter Perps `longBorrowRatePercent` / `shortBorrowRatePercent` are hourly percentages
+ * (e.g., `"0.0015"` = `0.0015% / hr` = `0.000015` decimal/hr -> `13.14% APR`).
+ */
+export function parseJupiterPerpsQuote(
+  asset: SupportedAsset,
+  marketStatsPayload: unknown,
+  poolInfoPayload?: unknown,
+): VenuePerpQuote {
+  if (!marketStatsPayload || typeof marketStatsPayload !== "object") {
+    throw new Error(`Invalid Jupiter Perps market-stats payload for ${asset}`);
+  }
+  const stats = marketStatsPayload as JupiterMarketStats;
+  const markPrice = Number(stats.price);
+  if (!Number.isFinite(markPrice) || markPrice <= 0) {
+    throw new Error(`Invalid Jupiter Perps price for ${asset}`);
+  }
+
+  const pool =
+    poolInfoPayload && typeof poolInfoPayload === "object"
+      ? (poolInfoPayload as JupiterPoolInfo)
+      : {};
+
+  const longBorrowPctHr = finiteOrNull(pool.longBorrowRatePercent);
+  const shortBorrowPctHr = finiteOrNull(pool.shortBorrowRatePercent);
+  const hourlyLongRate = longBorrowPctHr !== null ? longBorrowPctHr / 100 : 0;
+  const hourlyShortRate = shortBorrowPctHr !== null ? shortBorrowPctHr / 100 : null;
+
+  const fundingRate8h = hourlyLongRate * 8;
+  const fundingRateApr = hourlyLongRate * 24 * 365;
+  const shortBorrowApr = hourlyShortRate !== null ? hourlyShortRate * 24 * 365 : null;
+
+  const openFeePct = finiteOrNull(pool.openFeePercent);
+
+  return {
+    venue: "jupiter",
+    asset,
+    markPrice,
+    indexPrice: markPrice,
+    fundingRate8h,
+    fundingRateApr,
+    shortBorrowApr,
+    longUtilizationPct: finiteOrNull(pool.longUtilizationPercent),
+    shortUtilizationPct: finiteOrNull(pool.shortUtilizationPercent),
+    openFeeBps: openFeePct !== null ? openFeePct * 100 : null,
+    high24h: finiteOrNull(stats.priceHigh24H),
+    low24h: finiteOrNull(stats.priceLow24H),
+    longAvailableLiquidityUsd: finiteOrNull(pool.longAvailableLiquidity),
+    shortAvailableLiquidityUsd: finiteOrNull(pool.shortAvailableLiquidity),
+    openInterestUsd: null,
+    volume24hUsd: finiteOrNull(stats.volume),
+    premiumBps: 0,
+  };
+}
 
 /** Pure parser for Hyperliquid `metaAndAssetCtxs` JSON response. */
 export function parseHyperliquidMetaAndCtxs(
@@ -154,55 +264,73 @@ export function parseBinancePremiumIndex(
   return out;
 }
 
-/** Merge Hyperliquid and Binance quotes with graceful fallback when one venue is unavailable. */
+/**
+ * Merge Hyperliquid, Binance, and optional Solana-native Jupiter Perps quotes
+ * with graceful fallback whenever one or more venues are unavailable.
+ *
+ * Backwards-compatible overloads:
+ *   mergePerpVenueQuotes(hl, bn, nowMs)
+ *   mergePerpVenueQuotes(hl, bn, jup, nowMs)
+ */
 export function mergePerpVenueQuotes(
   hl: Partial<Record<SupportedAsset, VenuePerpQuote>>,
   bn: Partial<Record<SupportedAsset, VenuePerpQuote>>,
-  nowMs = Date.now(),
+  jupOrNowMs?: Partial<Record<SupportedAsset, VenuePerpQuote>> | number,
+  nowMsArg?: number,
 ): Record<SupportedAsset, PerpMarketSnapshot> {
+  const jup: Partial<Record<SupportedAsset, VenuePerpQuote>> =
+    typeof jupOrNowMs === "object" && jupOrNowMs !== null ? jupOrNowMs : {};
+  const nowMs =
+    typeof jupOrNowMs === "number" ? jupOrNowMs : (nowMsArg ?? Date.now());
+
   const result = {} as Record<SupportedAsset, PerpMarketSnapshot>;
   for (const asset of ASSETS) {
+    const j = jup[asset];
     const h = hl[asset];
     const b = bn[asset];
-    if (!h && !b) {
-      throw new Error(`No live perp market data available for ${asset} from Hyperliquid or Binance`);
+    const available: VenuePerpQuote[] = [];
+    if (j) available.push(j);
+    if (h) available.push(h);
+    if (b) available.push(b);
+
+    if (available.length === 0) {
+      throw new Error(
+        `No live perp market data available for ${asset} from Jupiter Perps, Hyperliquid, or Binance`,
+      );
     }
-    if (h && b) {
-      const markPrice = 0.5 * (h.markPrice + b.markPrice);
-      const indexPrice = 0.5 * (h.indexPrice + b.indexPrice);
-      const fundingRate8h = 0.5 * (h.fundingRate8h + b.fundingRate8h);
-      const fundingRateApr = 0.5 * (h.fundingRateApr + b.fundingRateApr);
-      const premiumBps =
-        indexPrice > 0 ? ((markPrice - indexPrice) / indexPrice) * 10_000 : 0;
-      result[asset] = {
-        asset,
-        markPrice,
-        indexPrice,
-        fundingRate8h,
-        fundingRateApr,
-        openInterestUsd: h.openInterestUsd,
-        volume24hUsd: h.volume24hUsd,
-        premiumBps,
-        source: "hyperliquid+binance",
-        venues: { hyperliquid: h, binance: b },
-        fetchedAt: nowMs,
-      };
-    } else {
-      const only = (h ?? b)!;
-      result[asset] = {
-        asset,
-        markPrice: only.markPrice,
-        indexPrice: only.indexPrice,
-        fundingRate8h: only.fundingRate8h,
-        fundingRateApr: only.fundingRateApr,
-        openInterestUsd: only.openInterestUsd,
-        volume24hUsd: only.volume24hUsd,
-        premiumBps: only.premiumBps,
-        source: only.venue,
-        venues: h ? { hyperliquid: h } : { binance: b },
-        fetchedAt: nowMs,
-      };
-    }
+
+    const n = available.length;
+    const markPrice = available.reduce((s, q) => s + q.markPrice, 0) / n;
+    const indexPrice = available.reduce((s, q) => s + q.indexPrice, 0) / n;
+    const fundingRate8h = available.reduce((s, q) => s + q.fundingRate8h, 0) / n;
+    const fundingRateApr = available.reduce((s, q) => s + q.fundingRateApr, 0) / n;
+    const premiumBps =
+      indexPrice > 0 ? ((markPrice - indexPrice) / indexPrice) * 10_000 : 0;
+
+    const volumes = available
+      .map((q) => q.volume24hUsd)
+      .filter((v): v is number => v !== null && Number.isFinite(v));
+    const volume24hUsd = volumes.length > 0 ? volumes.reduce((s, v) => s + v, 0) : null;
+
+    const source = available.map((q) => q.venue).join("+") as PerpFeedSource;
+    const venues: PerpMarketSnapshot["venues"] = {};
+    if (j) venues.jupiter = j;
+    if (h) venues.hyperliquid = h;
+    if (b) venues.binance = b;
+
+    result[asset] = {
+      asset,
+      markPrice,
+      indexPrice,
+      fundingRate8h,
+      fundingRateApr,
+      openInterestUsd: h?.openInterestUsd ?? null,
+      volume24hUsd,
+      premiumBps,
+      source,
+      venues,
+      fetchedAt: nowMs,
+    };
   }
   return result;
 }
@@ -224,9 +352,47 @@ async function fetchJsonWithTimeout(
   }
 }
 
+async function fetchJupiterPerpsAll(
+  timeoutMs: number,
+  fetchFn: typeof fetch,
+): Promise<Partial<Record<SupportedAsset, VenuePerpQuote>>> {
+  const settled = await Promise.allSettled(
+    ASSETS.map(async (asset) => {
+      const mint = JUPITER_PERPS_MINTS[asset];
+      const [stats, pool] = await Promise.all([
+        fetchJsonWithTimeout(
+          `${JUPITER_PERPS_BASE_URL}/v1/market-stats?mint=${mint}`,
+          { method: "GET" },
+          timeoutMs,
+          fetchFn,
+        ),
+        fetchJsonWithTimeout(
+          `${JUPITER_PERPS_BASE_URL}/v1/pool-info?mint=${mint}`,
+          { method: "GET" },
+          timeoutMs,
+          fetchFn,
+        ).catch(() => null),
+      ]);
+      return parseJupiterPerpsQuote(asset, stats, pool);
+    }),
+  );
+
+  const out: Partial<Record<SupportedAsset, VenuePerpQuote>> = {};
+  for (let i = 0; i < ASSETS.length; i++) {
+    const r = settled[i];
+    if (r.status === "fulfilled") {
+      out[ASSETS[i]] = r.value;
+    }
+  }
+  return out;
+}
+
 /**
- * Fetch live SOL/BTC/ETH perpetual snapshots concurrently from Hyperliquid + Binance Futures.
- * Automatically falls back to whichever venue responds if the other fails or times out.
+ * Fetch live SOL/BTC/ETH perpetual snapshots concurrently from:
+ *   - Jupiter Perps (Solana-native borrow APR, pool utilization, 24h volume)
+ *   - Hyperliquid (mark, index, funding APR, OI, 24h volume)
+ *   - Binance Futures (mark, index, 8h funding)
+ * Automatically falls back to whichever venues respond if any fail or time out.
  */
 export async function fetchLivePerpFeeds(opts?: {
   timeoutMs?: number;
@@ -235,7 +401,7 @@ export async function fetchLivePerpFeeds(opts?: {
   const timeoutMs = opts?.timeoutMs ?? 6_000;
   const fetchFn = opts?.fetchFn ?? fetch;
 
-  const [hlSettled, bnSettled] = await Promise.allSettled([
+  const [hlSettled, bnSettled, jupSettled] = await Promise.allSettled([
     fetchJsonWithTimeout(
       HYPERLIQUID_INFO_URL,
       {
@@ -252,9 +418,11 @@ export async function fetchLivePerpFeeds(opts?: {
       timeoutMs,
       fetchFn,
     ).then(parseBinancePremiumIndex),
+    fetchJupiterPerpsAll(timeoutMs, fetchFn),
   ]);
 
   const hl = hlSettled.status === "fulfilled" ? hlSettled.value : {};
   const bn = bnSettled.status === "fulfilled" ? bnSettled.value : {};
-  return mergePerpVenueQuotes(hl, bn);
+  const jup = jupSettled.status === "fulfilled" ? jupSettled.value : {};
+  return mergePerpVenueQuotes(hl, bn, jup);
 }

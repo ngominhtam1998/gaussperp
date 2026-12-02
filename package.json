@@ -11,6 +11,7 @@
     "typecheck": "pnpm --filter @gaussperp/core typecheck && pnpm --filter @gaussperp/web typecheck",
     "dev:web": "pnpm --filter @gaussperp/web dev",
     "verify-e2e": "node packages/bots/verify-e2e.cjs",
+    "complete-lifecycle": "node packages/bots/complete-lifecycle.cjs",
     "seed-markets": "node packages/bots/seed-markets.cjs",
     "oracle-resolver": "node packages/bots/oracle-resolver.cjs",
     "coherence-keeper": "node packages/bots/coherence-keeper.cjs",

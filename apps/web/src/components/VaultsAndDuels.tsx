@@ -1,17 +1,27 @@
 import { useState } from "react";
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Plus,
   RefreshCw,
+  Share2,
   Swords,
   Users,
 } from "lucide-react";
 import { betEffectiveLpBps, betKeptCollateral, betOddsBps } from "@pm-amm/sdk";
 import { USDC_SCALE, solscanDevnetAccountUrl, solscanDevnetTxUrl } from "@gaussperp/core";
 import type { UseBurnerWalletReturn } from "../lib/useBurnerWallet";
-import { extractErrorMessage, fmtTimeLeft, fmtUsd, shortAddr } from "../lib/format";
+import {
+  buildShareUrl,
+  buildXIntentUrl,
+  extractErrorMessage,
+  fmtTimeLeft,
+  fmtUsd,
+  shortAddr,
+} from "../lib/format";
 import type { LiveBetVaultItem, LiveVaultItem, TxReceipt } from "../lib/types";
 
 interface VaultsAndDuelsProps {
@@ -22,6 +32,7 @@ interface VaultsAndDuelsProps {
   loading: boolean;
   onRefresh: () => Promise<void>;
   onReceipt: (receipt: Omit<TxReceipt, "id" | "timestamp">) => void;
+  highlightPda?: string;
 }
 
 export function VaultsAndDuels({
@@ -32,6 +43,7 @@ export function VaultsAndDuels({
   loading,
   onRefresh,
   onReceipt,
+  highlightPda,
 }: VaultsAndDuelsProps) {
   // Commitment Vault creation form
   const [vaultName, setVaultName] = useState(
@@ -55,8 +67,16 @@ export function VaultsAndDuels({
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<{ label: string; sig: string } | null>(null);
+  const [copiedPda, setCopiedPda] = useState<string | null>(null);
 
   const nowSecs = Math.floor(Date.now() / 1000);
+
+  const copyShare = async (pda: string) => {
+    const url = buildShareUrl({ tab: "vaults", market: pda });
+    await navigator.clipboard.writeText(url).catch(() => {});
+    setCopiedPda(pda);
+    setTimeout(() => setCopiedPda((cur) => (cur === pda ? null : cur)), 1600);
+  };
 
   const runAction = async (key: string, label: string, fn: () => Promise<string>) => {
     setBusyKey(key);
@@ -226,10 +246,19 @@ export function VaultsAndDuels({
                 const canCommit = !v.account.launched && commitLeft > 0;
                 const canLaunch = !v.account.launched && commitLeft <= 0 && total >= minT;
 
+                const highlighted = highlightPda === v.pda;
+                const vaultShareUrl = buildShareUrl({ tab: "vaults", market: v.pda });
+                const vaultXUrl = buildXIntentUrl(
+                  `Join this crowd-bootstrapped Solana pm-AMM Commitment Vault on @GaussPerp: ${v.name}`,
+                  vaultShareUrl,
+                );
+
                 return (
                   <div
                     key={v.pda}
-                    className="rounded border border-slate-800 bg-[#07090D] p-3 font-mono text-xs"
+                    className={`rounded border bg-[#07090D] p-3 font-mono text-xs ${
+                      highlighted ? "border-cyan-400/80 ring-1 ring-cyan-400/40" : "border-slate-800"
+                    }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -241,14 +270,44 @@ export function VaultsAndDuels({
                           )}
                           {v.name}
                         </div>
-                        <a
-                          href={solscanDevnetAccountUrl(v.pda)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[10px] text-slate-500 hover:text-cyan-300"
-                        >
-                          {shortAddr(v.pda, 6, 6)} ↗
-                        </a>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px]">
+                          <a
+                            href={solscanDevnetAccountUrl(v.pda)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-slate-500 hover:text-cyan-300"
+                          >
+                            {shortAddr(v.pda, 6, 6)} ↗
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => void copyShare(v.pda)}
+                            className="inline-flex items-center gap-0.5 text-slate-400 hover:text-cyan-300"
+                            title="Copy shareable link to this Commitment Vault"
+                          >
+                            {copiedPda === v.pda ? (
+                              <>
+                                <Check className="h-2.5 w-2.5 text-emerald-400" />
+                                <span className="text-emerald-300">Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-2.5 w-2.5" />
+                                <span>Copy Link</span>
+                              </>
+                            )}
+                          </button>
+                          <a
+                            href={vaultXUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-0.5 text-slate-400 hover:text-cyan-300"
+                            title="Share this Commitment Vault on X"
+                          >
+                            <Share2 className="h-2.5 w-2.5" />
+                            <span>Share on X</span>
+                          </a>
+                        </div>
                       </div>
                       <span
                         className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
@@ -492,10 +551,19 @@ export function VaultsAndDuels({
                   yes > 0 &&
                   no > 0;
 
+                const highlighted = highlightPda === b.pda;
+                const duelShareUrl = buildShareUrl({ tab: "vaults", market: b.pda });
+                const duelXUrl = buildXIntentUrl(
+                  `Take the other side of my 1v1 Perp Directional Duel on @GaussPerp (Solana pm-AMM Bet Vault v2): ${b.name}`,
+                  duelShareUrl,
+                );
+
                 return (
                   <div
                     key={b.pda}
-                    className="rounded border border-slate-800 bg-[#07090D] p-3 font-mono text-xs"
+                    className={`rounded border bg-[#07090D] p-3 font-mono text-xs ${
+                      highlighted ? "border-amber-400/80 ring-1 ring-amber-400/40" : "border-slate-800"
+                    }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -507,14 +575,44 @@ export function VaultsAndDuels({
                           )}
                           {b.name}
                         </div>
-                        <a
-                          href={solscanDevnetAccountUrl(b.pda)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[10px] text-slate-500 hover:text-amber-300"
-                        >
-                          {shortAddr(b.pda, 6, 6)} ↗
-                        </a>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px]">
+                          <a
+                            href={solscanDevnetAccountUrl(b.pda)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-slate-500 hover:text-amber-300"
+                          >
+                            {shortAddr(b.pda, 6, 6)} ↗
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => void copyShare(b.pda)}
+                            className="inline-flex items-center gap-0.5 text-slate-400 hover:text-amber-300"
+                            title="Copy 1-click challenge link for this 1v1 Perp Duel"
+                          >
+                            {copiedPda === b.pda ? (
+                              <>
+                                <Check className="h-2.5 w-2.5 text-emerald-400" />
+                                <span className="text-emerald-300">Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-2.5 w-2.5" />
+                                <span>Copy Link</span>
+                              </>
+                            )}
+                          </button>
+                          <a
+                            href={duelXUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-0.5 text-slate-400 hover:text-amber-300"
+                            title="Challenge counterparty on X"
+                          >
+                            <Share2 className="h-2.5 w-2.5" />
+                            <span>Share on X</span>
+                          </a>
+                        </div>
                       </div>
                       <span
                         className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${

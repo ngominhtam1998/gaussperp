@@ -36,6 +36,62 @@ import { OracleTractionTab } from "./components/OracleTractionTab";
 
 const RECEIPTS_STORAGE_KEY = "gaussperp-session-receipts-v1";
 
+interface InitialUrlParams {
+  tab: TabId;
+  asset: SupportedAsset;
+  side: "long" | "short";
+  leverage: number;
+  notionalUsd: number;
+  marketPda: string;
+}
+
+function parseInitialUrlParams(): InitialUrlParams {
+  const defaults: InitialUrlParams = {
+    tab: "hedge",
+    asset: "SOL",
+    side: "long",
+    leverage: 10,
+    notionalUsd: 10_000,
+    marketPda: "",
+  };
+  if (typeof window === "undefined") return defaults;
+  const params = new URLSearchParams(window.location.search);
+
+  const rawTab = params.get("tab")?.trim().toLowerCase();
+  if (rawTab === "hedge" || rawTab === "ladders" || rawTab === "lvr" || rawTab === "vaults" || rawTab === "oracle") {
+    defaults.tab = rawTab;
+  } else if (rawTab === "quant") {
+    defaults.tab = "lvr";
+  }
+
+  const rawAsset = params.get("asset")?.trim().toUpperCase();
+  if (rawAsset === "SOL" || rawAsset === "BTC" || rawAsset === "ETH") {
+    defaults.asset = rawAsset;
+  }
+
+  const rawSide = params.get("side")?.trim().toLowerCase();
+  if (rawSide === "long" || rawSide === "short") {
+    defaults.side = rawSide;
+  }
+
+  const rawLev = Number(params.get("lev"));
+  if (Number.isFinite(rawLev) && rawLev >= 2 && rawLev <= 50) {
+    defaults.leverage = Math.round(rawLev);
+  }
+
+  const rawNotional = Number(params.get("notional"));
+  if (Number.isFinite(rawNotional) && rawNotional >= 100 && rawNotional <= 10_000_000) {
+    defaults.notionalUsd = Math.round(rawNotional);
+  }
+
+  const rawMarket = params.get("market")?.trim();
+  if (rawMarket && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(rawMarket)) {
+    defaults.marketPda = rawMarket;
+  }
+
+  return defaults;
+}
+
 function loadSessionReceipts(): TxReceipt[] {
   try {
     const raw = sessionStorage.getItem(RECEIPTS_STORAGE_KEY);
@@ -49,11 +105,12 @@ function loadSessionReceipts(): TxReceipt[] {
 
 export default function App() {
   const wallet = useBurnerWallet();
-  const [activeTab, setActiveTab] = useState<TabId>("hedge");
-  const [selectedAsset, setSelectedAsset] = useState<SupportedAsset>("SOL");
-  const [selectedMarketPda, setSelectedMarketPda] = useState<string>("");
+  const [urlDefaults] = useState<InitialUrlParams>(parseInitialUrlParams);
+  const [activeTab, setActiveTab] = useState<TabId>(urlDefaults.tab);
+  const [selectedAsset, setSelectedAsset] = useState<SupportedAsset>(urlDefaults.asset);
+  const [selectedMarketPda, setSelectedMarketPda] = useState<string>(urlDefaults.marketPda);
 
-  // Live Pyth Devnet + Hyperliquid/Binance feeds
+  // Live Pyth Devnet + Jupiter Perps (Solana) + Hyperliquid + Binance feeds
   const [pythPrices, setPythPrices] = useState<Partial<Record<SupportedAsset, PythPriceReading>>>({});
   const [perpFeeds, setPerpFeeds] = useState<Partial<Record<SupportedAsset, PerpMarketSnapshot>>>({});
   const [loadingFeeds, setLoadingFeeds] = useState(false);
@@ -279,6 +336,9 @@ export default function App() {
             loadingMarkets={loadingMarkets}
             onRefreshMarkets={refreshMarkets}
             onReceipt={addReceipt}
+            initialSide={urlDefaults.side}
+            initialLeverage={urlDefaults.leverage}
+            initialNotionalUsd={urlDefaults.notionalUsd}
           />
         )}
 
@@ -313,6 +373,7 @@ export default function App() {
             loading={loadingVaults}
             onRefresh={refreshVaults}
             onReceipt={addReceipt}
+            highlightPda={urlDefaults.marketPda}
           />
         )}
 
@@ -359,8 +420,8 @@ export default function App() {
             </a>
           </div>
           <div>
-            Powered by Paradigm Dynamic pm-AMM ($PREDICT) · Pyth Network PriceUpdateV2 ·
-            OrbitFlare-Ready Devnet RPC
+            Powered by Paradigm Dynamic pm-AMM ($PREDICT) · Jupiter Perps (Solana) · Pyth Network
+            PriceUpdateV2 · OrbitFlare-Ready Devnet RPC
           </div>
         </div>
       </footer>

@@ -1,0 +1,107 @@
+{
+  "protocol": "GaussPerp",
+  "cluster": "devnet",
+  "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "collateralMint": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
+  "builderPubkey": "3LPSBZz3yypY6jD56FKXKq8vegDarcMpKphzAeXRZfVH",
+  "startedAt": "2026-12-02T01:42:27.742Z",
+  "completedAt": "2026-12-02T01:43:52.718Z",
+  "note": "Single documented protocol E2E lifecycle verification for Commitment Vault & 1v1 Bet Vault v2.",
+  "commitmentVaultLifecycle": {
+    "name": "[GP] E2E SOL > $74 Vault",
+    "vaultId": 77987501081694,
+    "vaultPda": "dfTV3tpfb5MWkM3wBJhBwowFHCABQmJr8bACFiZrGpC",
+    "vaultSolscanUrl": "https://solscan.io/account/dfTV3tpfb5MWkM3wBJhBwowFHCABQmJr8bACFiZrGpC?cluster=devnet",
+    "launchedMarketId": 17516408891762,
+    "launchedMarketPda": "JAqaXTPyL6pzxKvBhyAXxwysAQzqt4aP5Dtye8gxHJrV",
+    "launchedMarketSolscanUrl": "https://solscan.io/account/JAqaXTPyL6pzxKvBhyAXxwysAQzqt4aP5Dtye8gxHJrV?cluster=devnet",
+    "claimedLpSharesRaw": "3377699720527872000000",
+    "transactions": {
+      "createVault": {
+        "signature": "3qzuxbXbwLqSMyRs6aDoVL4PTncXm8pDgKUBA4JGeEtiJBSBCt6n5vpb9XsYhDdobuvk4vrtKT758Tb44gMS6XHU",
+        "url": "https://solscan.io/tx/3qzuxbXbwLqSMyRs6aDoVL4PTncXm8pDgKUBA4JGeEtiJBSBCt6n5vpb9XsYhDdobuvk4vrtKT758Tb44gMS6XHU?cluster=devnet"
+      },
+      "vaultCommitYes": {
+        "amountUsdc": 7,
+        "signature": "g1qUKdXjLH5zRXSvqikXzKthhoHT7JNyHHvwXhAwqs8jpbLgwjjLtTjZHWeQwzVEUjDHNjQCNiXuutvsQweT5Rj",
+        "url": "https://solscan.io/tx/g1qUKdXjLH5zRXSvqikXzKthhoHT7JNyHHvwXhAwqs8jpbLgwjjLtTjZHWeQwzVEUjDHNjQCNiXuutvsQweT5Rj?cluster=devnet"
+      },
+      "vaultCommitNo": {
+        "amountUsdc": 5,
+        "signature": "2LPFcKgu6uKnjUf5te8CiwfKoVvZc5ZPiHoay9fuu57HdMp9uF2rAoBeGpSo2RLgvv2Eobm6LbfKmW7GLb89L8dB",
+        "url": "https://solscan.io/tx/2LPFcKgu6uKnjUf5te8CiwfKoVvZc5ZPiHoay9fuu57HdMp9uF2rAoBeGpSo2RLgvv2Eobm6LbfKmW7GLb89L8dB?cluster=devnet"
+      },
+      "launchVaultMarket": {
+        "signature": "4DhC8L348hYFtoNPcbispsUJZtpYc4TnjF1EkqmJrQNSfLuemBthAwRWqa4xRf4o6modkmW7mfH1KTR7nRYMdKWt",
+        "url": "https://solscan.io/tx/4DhC8L348hYFtoNPcbispsUJZtpYc4TnjF1EkqmJrQNSfLuemBthAwRWqa4xRf4o6modkmW7mfH1KTR7nRYMdKWt?cluster=devnet"
+      },
+      "claimCommitter": {
+        "signature": "3vvVCurGnEuZCRqP3nWWKCdPA7tcenJqpuWbJVHgkjfESyse5q9yeT56TYHMEzUAMiWBqcMVZFooHbkDpomYgmwR",
+        "url": "https://solscan.io/tx/3vvVCurGnEuZCRqP3nWWKCdPA7tcenJqpuWbJVHgkjfESyse5q9yeT56TYHMEzUAMiWBqcMVZFooHbkDpomYgmwR?cluster=devnet"
+      },
+      "postLaunchSwap": {
+        "amountUsdc": 2,
+        "direction": "usdcToYes",
+        "signature": "4EvkZJrGgEkqarVxMjGwhmzmsgFTbNgWgRXNTwfXNer3ANZya3842QMZUwL2UjmVGS2eV3EQ1wg9znPJZRANrD4G",
+        "url": "https://solscan.io/tx/4EvkZJrGgEkqarVxMjGwhmzmsgFTbNgWgRXNTwfXNer3ANZya3842QMZUwL2UjmVGS2eV3EQ1wg9znPJZRANrD4G?cluster=devnet"
+      }
+    }
+  },
+  "betVaultLifecycle": {
+    "name": "[GP] E2E SOL Duel > $73",
+    "vaultId": 118388493198912,
+    "betVaultPda": "AjXNWzKJBnZBVgeduEywEPeBmWmAen7Am5VHmfBv14ye",
+    "betVaultSolscanUrl": "https://solscan.io/account/AjXNWzKJBnZBVgeduEywEPeBmWmAen7Am5VHmfBv14ye?cluster=devnet",
+    "e2eTestCounterpartyPubkey": "7QR8Q9URnZsPVeaEnCSyLQih2ch8enWR2D3k99pkW5Nn",
+    "launchedMarketId": 258195246981493,
+    "launchedMarketPda": "8igGVFveeC54SJ2yCJ1mJtdqQ1g44gfy5svwrh6rWTkz",
+    "launchedMarketSolscanUrl": "https://solscan.io/account/8igGVFveeC54SJ2yCJ1mJtdqQ1g44gfy5svwrh6rWTkz?cluster=devnet",
+    "transactions": {
+      "fundE2eCounterparty": {
+        "sol": 0.025,
+        "usdc": 8,
+        "signature": "22FNJ2PcTVXb9UmjYqRv2SzC7JKPovixF6p4KzMLwpf4SWeBxRrYzoR5BGhCZJs1nCGbKeiPwizjigDbT2yF39a1",
+        "url": "https://solscan.io/tx/22FNJ2PcTVXb9UmjYqRv2SzC7JKPovixF6p4KzMLwpf4SWeBxRrYzoR5BGhCZJs1nCGbKeiPwizjigDbT2yF39a1?cluster=devnet"
+      },
+      "createBetVault": {
+        "signature": "5vGUtKCoNADQT9de8CcCe2PhDrGWM26P6w32NrALVRrBriYtTxHfNY8w9zQCUCY7pLC2tmLZPwtvKkSVv1qbzwkk",
+        "url": "https://solscan.io/tx/5vGUtKCoNADQT9de8CcCe2PhDrGWM26P6w32NrALVRrBriYtTxHfNY8w9zQCUCY7pLC2tmLZPwtvKkSVv1qbzwkk?cluster=devnet"
+      },
+      "betCommitYes": {
+        "amountUsdc": 8,
+        "wallet": "3LPSBZz3yypY6jD56FKXKq8vegDarcMpKphzAeXRZfVH",
+        "signature": "wzYtKjHuXErYs9KSfB7g6yPAhUa1RriSw35bMpjFk9LKFWWruBq44BheSH53gJxRW7DENTAEekm7fRmVcGFHb4B",
+        "url": "https://solscan.io/tx/wzYtKjHuXErYs9KSfB7g6yPAhUa1RriSw35bMpjFk9LKFWWruBq44BheSH53gJxRW7DENTAEekm7fRmVcGFHb4B?cluster=devnet"
+      },
+      "betCommitNo": {
+        "amountUsdc": 8,
+        "wallet": "7QR8Q9URnZsPVeaEnCSyLQih2ch8enWR2D3k99pkW5Nn",
+        "role": "ephemeral_e2e_test_counterparty",
+        "signature": "4wU1NGkBez6vqxn5JSmw9imDabvpvggoqiBj1jEtGAh1BfUxihyYL7qTobqzYg9xhYWaq4jDtk1WdTBThJEz7Koy",
+        "url": "https://solscan.io/tx/4wU1NGkBez6vqxn5JSmw9imDabvpvggoqiBj1jEtGAh1BfUxihyYL7qTobqzYg9xhYWaq4jDtk1WdTBThJEz7Koy?cluster=devnet"
+      },
+      "launchBetVault": {
+        "signature": "oKiaCr9rfhs48hXx1KRdfBv3zY4Hj7bpxWkGC7auzD8k5vJ1VRRgt33qkbET2ipSuAGoPvd9hDZxMyuRXSNtQG3",
+        "url": "https://solscan.io/tx/oKiaCr9rfhs48hXx1KRdfBv3zY4Hj7bpxWkGC7auzD8k5vJ1VRRgt33qkbET2ipSuAGoPvd9hDZxMyuRXSNtQG3?cluster=devnet"
+      },
+      "postLaunchSwap": {
+        "amountUsdc": 2,
+        "direction": "usdcToYes",
+        "signature": "3YMpxdYMcfnF2cpWoK51pCKGMHyjLcdR5jGKogS1KndGbJiZdbpSyCPRSEonp4e4qX7hWX8FYDedhrdTc835EioP",
+        "url": "https://solscan.io/tx/3YMpxdYMcfnF2cpWoK51pCKGMHyjLcdR5jGKogS1KndGbJiZdbpSyCPRSEonp4e4qX7hWX8FYDedhrdTc835EioP?cluster=devnet"
+      }
+    }
+  },
+  "balances": {
+    "initial": {
+      "sol": 2.25786215,
+      "usdc": 588.988607,
+      "usdcMicro": 588988607
+    },
+    "final": {
+      "sol": 2.167770425,
+      "usdc": 557.008607,
+      "usdcMicro": 557008607
+    }
+  }
+}
