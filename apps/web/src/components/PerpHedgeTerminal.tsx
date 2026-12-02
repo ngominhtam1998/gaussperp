@@ -1276,7 +1276,7 @@ export function PerpHedgeTerminal({
                   </text>
 
                   <text
-                    x={payoffSvg.liqX}
+                    x={Math.max(payoffSvg.padL + 38, Math.min(payoffSvg.W - payoffSvg.padR - 38, payoffSvg.liqX))}
                     y={payoffSvg.padT + 10}
                     textAnchor="middle"
                     fill="#fbbf24"
@@ -1284,6 +1284,16 @@ export function PerpHedgeTerminal({
                     fontFamily="JetBrains Mono, monospace"
                   >
                     LIQ {fmtPrice(analysis!.liquidation.liquidationPrice)}
+                  </text>
+                  <text
+                    x={Math.max(payoffSvg.padL + 34, Math.min(payoffSvg.W - payoffSvg.padR - 34, payoffSvg.strikeX))}
+                    y={Math.abs(payoffSvg.strikeX - payoffSvg.liqX) < 64 ? payoffSvg.padT + 22 : payoffSvg.padT + 10}
+                    textAnchor="middle"
+                    fill="#22d3ee"
+                    fontSize="9"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    K {fmtPrice(safeStrike)}
                   </text>
                   <text
                     x={payoffSvg.spotX}

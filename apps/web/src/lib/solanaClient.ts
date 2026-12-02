@@ -162,6 +162,7 @@ export interface DevnetMarketDirectory {
 
 /** Seeded live GaussPerp Devnet binary markets for instant <200ms 1-RPC fast-path hydration. */
 export const SEEDED_GP_BINARY_PDAS: string[] = [
+  "434hfbuigvE6dhytAa5E2op6rc3v2hPKRJLkHby9AgkK", // [GP] SOL > $69 48h Shield (4.6x OTM crash hedge)
   "3XEVzBPdxcDMa7uwW9BoB6y5h3q1FLZqa2GE43ZfGh3d", // [GP] SOL > $75 48h
   "7SiErhK3xm2rNJcXtPJcfos84nXPxb4RkxByjdRmmZ6x", // [GP] BTC > $62500 48h
   "2G4Yd8UbUfFeBggjgn3c5GJGizMuAwDkeBFG8DKde94f", // [GP] ETH > $1750 48h

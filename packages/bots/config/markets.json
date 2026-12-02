@@ -8,6 +8,22 @@
   "binaryMarkets": [
     {
       "asset": "SOL",
+      "strike": 69,
+      "direction": "above",
+      "name": "[GP] SOL > $69 48h Shield [PYTH:SOL]",
+      "initialPriceBps": 8200,
+      "depositUsdc": 75,
+      "marketId": 8434785411202,
+      "marketPda": "434hfbuigvE6dhytAa5E2op6rc3v2hPKRJLkHby9AgkK",
+      "endTs": 1796349629,
+      "pythAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+      "createSig": "4Qa8YeZQBK7UeB5BaaBWAvnsHFd7vS4tFGfrWKMwoSxdfzvoG7JtzD8zB5BqphoDfTo9umt3Gd4i9ZpUh3JVZAbu",
+      "seedSwapSig": "5HNdHT9YFoFg6hkgqgYzwUBAGze4WyzoYXUTVg5oa9UgmtL7NikDUTodiisQwZohycdo7HV2MRHTyV1aorGd84H5",
+      "solscanUrl": "https://solscan.io/account/434hfbuigvE6dhytAa5E2op6rc3v2hPKRJLkHby9AgkK?cluster=devnet",
+      "resolved": false
+    },
+    {
+      "asset": "SOL",
       "strike": 75,
       "direction": "above",
       "name": "[GP] SOL > $75 48h [PYTH:SOL]",
