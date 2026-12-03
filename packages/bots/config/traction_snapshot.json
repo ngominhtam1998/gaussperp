@@ -2,9 +2,9 @@
   "protocol": "GaussPerp",
   "cluster": "devnet",
   "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
-  "capturedAt": "2026-12-03T05:19:54.233Z",
+  "capturedAt": "2026-12-03T17:25:09.809Z",
   "totals": {
-    "totalDevnetProgramMarkets": 4413,
+    "totalDevnetProgramMarkets": 4929,
     "indexedAccounts": 16,
     "gaussPerpMarkets": 7,
     "gaussPerpGroups": 1,
@@ -12,18 +12,18 @@
     "gaussPerpCommitmentVaults": 2,
     "gaussPerpBetVaults": 2,
     "gaussPerpVaults": 4,
-    "confirmedTransactions": 52,
-    "sampledTransactions": 51,
+    "confirmedTransactions": 60,
+    "sampledTransactions": 59,
     "uniqueWalletsSampled": 2,
-    "observedUsdcVolumeUsdc": 586.52,
-    "observedSwapFeesUsdc": 1.7193,
-    "activePoolValueUsdc": 93.96,
+    "observedUsdcVolumeUsdc": 584.54,
+    "observedSwapFeesUsdc": 1.6793,
+    "activePoolValueUsdc": 8.13,
     "tvlBreakdownUsdc": {
-      "binaryAndLaunchedMarkets": 72.13,
-      "groupRangeLegs": 21.83,
+      "binaryAndLaunchedMarkets": 8.13,
+      "groupRangeLegs": 0,
       "openCommitmentVaults": 15,
       "openBetVaults": 28,
-      "totalActiveTvl": 136.96
+      "totalActiveTvl": 51.13
     },
     "hasVerifiedE2EProof": true,
     "hasVerifiedAll6LifecycleProofs": true
@@ -34,12 +34,12 @@
       "marketPda": "2G4Yd8UbUfFeBggjgn3c5GJGizMuAwDkeBFG8DKde94f",
       "name": "[GP] ETH > $1750 48h [PYTH:ETH]",
       "origin": "binary",
-      "yesPricePct": 45.62,
-      "poolValueUsdc": 17.24,
-      "resolved": false,
-      "winner": null,
-      "expired": false,
-      "txCount": 4,
+      "yesPricePct": 0,
+      "poolValueUsdc": 0,
+      "resolved": true,
+      "winner": "no",
+      "expired": true,
+      "txCount": 5,
       "solscanUrl": "https://solscan.io/account/2G4Yd8UbUfFeBggjgn3c5GJGizMuAwDkeBFG8DKde94f?cluster=devnet"
     },
     {
@@ -47,12 +47,12 @@
       "marketPda": "3XEVzBPdxcDMa7uwW9BoB6y5h3q1FLZqa2GE43ZfGh3d",
       "name": "[GP] SOL > $75 48h [PYTH:SOL]",
       "origin": "binary",
-      "yesPricePct": 38.47,
-      "poolValueUsdc": 20.54,
-      "resolved": false,
-      "winner": null,
-      "expired": false,
-      "txCount": 6,
+      "yesPricePct": 0,
+      "poolValueUsdc": 0,
+      "resolved": true,
+      "winner": "no",
+      "expired": true,
+      "txCount": 7,
       "solscanUrl": "https://solscan.io/account/3XEVzBPdxcDMa7uwW9BoB6y5h3q1FLZqa2GE43ZfGh3d?cluster=devnet"
     },
     {
@@ -61,7 +61,7 @@
       "name": "[GP] SOL > $69 48h Shield [PYTH:SOL]",
       "origin": "binary",
       "yesPricePct": 83.32,
-      "poolValueUsdc": 12.16,
+      "poolValueUsdc": 7.85,
       "resolved": false,
       "winner": null,
       "expired": false,
@@ -73,12 +73,12 @@
       "marketPda": "7SiErhK3xm2rNJcXtPJcfos84nXPxb4RkxByjdRmmZ6x",
       "name": "[GP] BTC > $62500 48h [PYTH:BTC]",
       "origin": "binary",
-      "yesPricePct": 44.81,
-      "poolValueUsdc": 21.91,
-      "resolved": false,
-      "winner": null,
-      "expired": false,
-      "txCount": 4,
+      "yesPricePct": 0,
+      "poolValueUsdc": 0,
+      "resolved": true,
+      "winner": "no",
+      "expired": true,
+      "txCount": 5,
       "solscanUrl": "https://solscan.io/account/7SiErhK3xm2rNJcXtPJcfos84nXPxb4RkxByjdRmmZ6x?cluster=devnet"
     },
     {
@@ -128,43 +128,43 @@
       "name": "[GP] SOL 48h Range [PYTH:SOL]",
       "legCount": 4,
       "sumProbability": 1,
-      "resolved": false,
+      "resolved": true,
       "legs": [
         {
           "legIndex": 0,
           "marketPda": "4abRGWUqc3cHatXxd7DcMNdkeKNzS4wKpF8LUuXLdpEw",
           "name": "SOL < $70",
-          "yesPricePct": 20.42,
-          "poolValueUsdc": 5.02,
-          "txCount": 2
+          "yesPricePct": 100,
+          "poolValueUsdc": 0,
+          "txCount": 3
         },
         {
           "legIndex": 1,
           "marketPda": "CbLuXywboR83kpjJKjzpCGUCo74amg84mLbvVfNcxdHw",
           "name": "SOL $70-$73",
-          "yesPricePct": 38.74,
-          "poolValueUsdc": 6.78,
-          "txCount": 3
+          "yesPricePct": 0,
+          "poolValueUsdc": 0,
+          "txCount": 4
         },
         {
           "legIndex": 2,
           "marketPda": "x2QsmFYf1VcjfESErkcrJin6pbUreqHcUCAobzo3VHg",
           "name": "SOL $73-$76",
-          "yesPricePct": 20.42,
-          "poolValueUsdc": 5.02,
-          "txCount": 2
+          "yesPricePct": 0,
+          "poolValueUsdc": 0,
+          "txCount": 3
         },
         {
           "legIndex": 3,
           "marketPda": "H6MLSVg7wVGDH6Avy59JfcRbf3vKfHNHafACcwe6miD3",
           "name": "SOL > $76",
-          "yesPricePct": 20.42,
-          "poolValueUsdc": 5.02,
-          "txCount": 2
+          "yesPricePct": 0,
+          "poolValueUsdc": 0,
+          "txCount": 3
         }
       ],
       "solscanUrl": "https://solscan.io/account/G1fcTecCYCR3tmwRHb52iHAG6WuWAcBFi8kusfC5YL9n?cluster=devnet",
-      "txCount": 5
+      "txCount": 10
     }
   ],
   "commitmentVaults": [
