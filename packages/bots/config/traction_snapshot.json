@@ -2,9 +2,9 @@
   "protocol": "GaussPerp",
   "cluster": "devnet",
   "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
-  "capturedAt": "2026-12-04T17:22:29.994Z",
+  "capturedAt": "2026-12-05T05:19:28.839Z",
   "totals": {
-    "totalDevnetProgramMarkets": 6649,
+    "totalDevnetProgramMarkets": 7651,
     "indexedAccounts": 27,
     "gaussPerpMarkets": 11,
     "gaussPerpGroups": 2,
@@ -12,18 +12,18 @@
     "gaussPerpCommitmentVaults": 3,
     "gaussPerpBetVaults": 3,
     "gaussPerpVaults": 6,
-    "confirmedTransactions": 78,
-    "sampledTransactions": 77,
+    "confirmedTransactions": 80,
+    "sampledTransactions": 79,
     "uniqueWalletsSampled": 2,
-    "observedUsdcVolumeUsdc": 1003.32,
-    "observedSwapFeesUsdc": 2.1193,
-    "activePoolValueUsdc": 225.03,
+    "observedUsdcVolumeUsdc": 1009.26,
+    "observedSwapFeesUsdc": 2.2393,
+    "activePoolValueUsdc": 186.3,
     "tvlBreakdownUsdc": {
-      "binaryAndLaunchedMarkets": 178.24,
-      "groupRangeLegs": 46.79,
+      "binaryAndLaunchedMarkets": 148.04,
+      "groupRangeLegs": 38.26,
       "openCommitmentVaults": 30,
       "openBetVaults": 40,
-      "totalActiveTvl": 295.03
+      "totalActiveTvl": 256.3
     },
     "hasVerifiedE2EProof": true,
     "hasVerifiedAll6LifecycleProofs": true
@@ -48,7 +48,7 @@
       "name": "[GP] SOL > $66 48h [PYTH:SOL]",
       "origin": "binary",
       "yesPricePct": 48.24,
-      "poolValueUsdc": 51.43,
+      "poolValueUsdc": 44.58,
       "resolved": false,
       "winner": null,
       "expired": false,
@@ -87,7 +87,7 @@
       "name": "[GP] ETH > $1625 48h [PYTH:ETH]",
       "origin": "binary",
       "yesPricePct": 48.05,
-      "poolValueUsdc": 36.03,
+      "poolValueUsdc": 29.46,
       "resolved": false,
       "winner": null,
       "expired": false,
@@ -99,12 +99,12 @@
       "marketPda": "6bStVxrquL4mKUZJV95RTZJvJy9j5yvQ6LMZVP8zLUE8",
       "name": "[GP] SOL > $69 48h [PYTH:SOL]",
       "origin": "binary",
-      "yesPricePct": 48.24,
-      "poolValueUsdc": 44.55,
+      "yesPricePct": 45.82,
+      "poolValueUsdc": 36.26,
       "resolved": false,
       "winner": null,
       "expired": false,
-      "txCount": 2,
+      "txCount": 3,
       "solscanUrl": "https://solscan.io/account/6bStVxrquL4mKUZJV95RTZJvJy9j5yvQ6LMZVP8zLUE8?cluster=devnet"
     },
     {
@@ -151,12 +151,12 @@
       "marketPda": "Dk9am6oKn3nr2MKHXTU5MUx96pVkKNoerQbwhRrGgj59",
       "name": "[GP] BTC > $53000 48h [PYTH:BTC]",
       "origin": "binary",
-      "yesPricePct": 49.09,
-      "poolValueUsdc": 45.94,
+      "yesPricePct": 46.7,
+      "poolValueUsdc": 37.45,
       "resolved": false,
       "winner": null,
       "expired": false,
-      "txCount": 2,
+      "txCount": 3,
       "solscanUrl": "https://solscan.io/account/Dk9am6oKn3nr2MKHXTU5MUx96pVkKNoerQbwhRrGgj59?cluster=devnet"
     },
     {
@@ -187,7 +187,7 @@
           "marketPda": "AXScavrfB6UnzoMpvSJAYzaJ4eWY1qA3xCudcc8bxqGk",
           "name": "SOL < $64",
           "yesPricePct": 25,
-          "poolValueUsdc": 11.7,
+          "poolValueUsdc": 9.56,
           "txCount": 1
         },
         {
@@ -195,7 +195,7 @@
           "marketPda": "FdjvEEEaWcgj3T9wym6GJDVcYWpvptSWu24wy1HpwBkJ",
           "name": "SOL $64-$67",
           "yesPricePct": 25,
-          "poolValueUsdc": 11.7,
+          "poolValueUsdc": 9.56,
           "txCount": 1
         },
         {
@@ -203,7 +203,7 @@
           "marketPda": "7Qehk2BJmbejxiPJcYWT19tttqRzGZ8DnWm3bnVfWyGT",
           "name": "SOL $67-$70",
           "yesPricePct": 25,
-          "poolValueUsdc": 11.7,
+          "poolValueUsdc": 9.56,
           "txCount": 1
         },
         {
@@ -211,7 +211,7 @@
           "marketPda": "3jyVWhrxy8m1wnoDqXJMe1JX8g3J3sPCMytxR5M6sYZV",
           "name": "SOL > $70",
           "yesPricePct": 25,
-          "poolValueUsdc": 11.7,
+          "poolValueUsdc": 9.56,
           "txCount": 1
         }
       ],
