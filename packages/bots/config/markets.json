@@ -20,7 +20,10 @@
       "createSig": "4hVAGgWqMquAGKDVMSwKpEs2VR31wkhgRjFhW4iyLKBnGgTnfirtn8mahFu19QTBHQNnPs8yBQkW1EQztUAorNS9",
       "seedSwapSig": "2NBXZiBvd9pg7GPop36cFXiZcDtb9nYzHtB2EvdgowWaf4A6ZuVaGaDSRbmSQbsjwSCaESAtjjZiapmV8M4YUREr",
       "solscanUrl": "https://solscan.io/account/6bStVxrquL4mKUZJV95RTZJvJy9j5yvQ6LMZVP8zLUE8?cluster=devnet",
-      "resolved": false
+      "resolved": true,
+      "winningSide": "no",
+      "resolveSig": "4Km5JhctvLdRSmd8NdZqZeJZ8fH3oxqYryGiLRYP1mfhc7jb9nhfRMKMCSuKwDsCReCWbChzVTvtbYXdg7YnEXof",
+      "resolveMemo": "GAUSSPERP_PYTH_RESOLVE|v1|market=6bStVxrquL4mKUZJV95RTZJvJy9j5yvQ6LMZVP8zLUE8|feed=7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE|slot=530174992|price=61.9997|conf=0.0165|pubTs=1796577449|strike=69.00|outcome=NO"
     },
     {
       "asset": "BTC",
@@ -36,7 +39,10 @@
       "createSig": "53Fxg4CjJ3dywmdynrkvbJ8EUVRVbXqFx4dD2EjQWzLMWw4ak5SvUkvXAGafxqttsHmUneBMrxR9U6i3t37CtdCR",
       "seedSwapSig": "3BqWKctGzciAqDBSLLpoNaddUa3vJ8ksapwM4Mk2Hv1ot1oRfe8csXTwZGFbPt6RwNWD8U7f7RULG1WPukzcv6oH",
       "solscanUrl": "https://solscan.io/account/Dk9am6oKn3nr2MKHXTU5MUx96pVkKNoerQbwhRrGgj59?cluster=devnet",
-      "resolved": false
+      "resolved": true,
+      "winningSide": "no",
+      "resolveSig": "4wtWtnm8wYbyMtf4Q2HT8Zgg9wB2Sf8uKQMhdcBDTQefUmnPfuugg4fH98xqC3p8SsXE8YWS6QbzRbiriuB5USrr",
+      "resolveMemo": "GAUSSPERP_PYTH_RESOLVE|v1|market=Dk9am6oKn3nr2MKHXTU5MUx96pVkKNoerQbwhRrGgj59|feed=4cSM2e6rvbGQUFiJbqytoVMi5GgghSMr8LwVrT9VPSPo|slot=530175050|price=46694.1246|conf=25.2054|pubTs=1796577464|strike=53000.00|outcome=NO"
     },
     {
       "asset": "ETH",
@@ -52,7 +58,10 @@
       "createSig": "4KALg8iBthusKx6uHvmSebCPZkuLSTS5s6UhP1wts4SSjJVFadhSddTux6XLLVQyq8ya4mXJ5LrW3tDFt1L1ubpU",
       "seedSwapSig": "3NK4nurUwWCmZTRiUqvryBesYR7FvoWZHKq2erHzMwecbttkuJS6EL345387nytboTEaWRKRbUD38anG4yZTobTA",
       "solscanUrl": "https://solscan.io/account/5wSNHYvSNnQdYGq6oJwF1tbW1sqEPkvTF1LwGsdaPief?cluster=devnet",
-      "resolved": false
+      "resolved": true,
+      "winningSide": "no",
+      "resolveSig": "4bU86VeHquNCZRWBtX7J53WB99HSeWKXRfDtd1kVr9sqj4ywoeNF2kuyfuPZ952pdUzLieszR6KeKW8aRWVZmEeu",
+      "resolveMemo": "GAUSSPERP_PYTH_RESOLVE|v1|market=5wSNHYvSNnQdYGq6oJwF1tbW1sqEPkvTF1LwGsdaPief|feed=42amVS4KgzR9rA28tkVYqVXjq9Qa8dcZQMbH5EYFX6XC|slot=530175050|price=1447.0885|conf=0.7765|pubTs=1796577464|strike=1625.00|outcome=NO"
     }
   ],
   "groups": [
@@ -102,7 +111,27 @@
         }
       ],
       "solscanUrl": "https://solscan.io/account/6fTT6Gb59ydEqGjqiukYjB5bYDszgzvCzN9DP3qJAgwK?cluster=devnet",
-      "resolved": false
+      "resolved": true,
+      "winningLeg": 0,
+      "resolveSig": "5BoqH1QoMEFY15aRze12ERYpvD1whUKVT2RC7MjSb5973aKLthKRXHGeMoRwVpnYowLisUigt9FBdS7GgLo2L6rq",
+      "legResolveSigs": [
+        {
+          "legIndex": 0,
+          "signature": "5ZhD8rHXrZC6cxcKgLJjrGWiXnujUbGg75srxVoWV6qwWaqZfyj1ahjhfoQmEJUqagT1ZjRyi3qmUT5s1K5B7pyf"
+        },
+        {
+          "legIndex": 1,
+          "signature": "ca2WhWwdHFJY6YpG47EGvFxwaYCRi4frEd8CPMtwUmV7b87PfkBM5GCwanebtG8YpQPyrDxrsDsM2CsaigsfviX"
+        },
+        {
+          "legIndex": 2,
+          "signature": "4PyQPbXKN7eC3h1NeruSK82HmHifkNsGQCHsmFJ4rkhsV3uPGgTwWgitmHb9ortruAPvsCfMiVHHK8WwDXW64aqb"
+        },
+        {
+          "legIndex": 3,
+          "signature": "5UocJpofhfVES9f2qAAmow2Vtz65y3kvmEhYR28wUkgJWWkzCwfKEv8B1K6rZEjF1Jy5gqf1Zca6SEc4FXRZjZiu"
+        }
+      ]
     }
   ],
   "commitmentVaults": [
