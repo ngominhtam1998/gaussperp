@@ -255,17 +255,18 @@ async function main() {
       entry.accounts.add(pdaStr);
       entry.kinds.add(meta.kind);
     }
-    await sleep(100);
+    await sleep(450);
   }
 
-  // Sample unique transactions to extract real unique signers and real mUSDC volume moved on-chain
+  // Sample unique transactions in batches to extract real unique signers and mUSDC volume cleanly
   const uniqueSigners = new Set();
   const sigList = [...globalSigs.keys()];
   let sampledTxCount = 0;
   let observedUsdcVolumeMicro = 0;
   let observedProtocolFeeMicro = 0;
 
-  for (const sig of sigList.slice(0, 80)) {
+  const toSample = sigList.slice(0, 120);
+  for (const sig of toSample) {
     try {
       const tx = await connection.getParsedTransaction(sig, {
         maxSupportedTransactionVersion: 0,
@@ -302,7 +303,7 @@ async function main() {
     } catch {
       // skip transient RPC throttle on individual tx parse
     }
-    await sleep(110);
+    await sleep(300);
   }
 
   const marketSummaries = gpBinaryMarkets.map((m) => ({
