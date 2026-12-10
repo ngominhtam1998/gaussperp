@@ -4,54 +4,54 @@
   "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
   "collateralMint": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
   "authority": "3LPSBZz3yypY6jD56FKXKq8vegDarcMpKphzAeXRZfVH",
-  "seededAt": "2026-12-07T18:15:33.412Z",
+  "seededAt": "2026-12-10T05:38:58.153Z",
   "binaryMarkets": [
     {
       "asset": "SOL",
-      "strike": 62,
+      "strike": 63,
       "direction": "above",
-      "name": "[GP] SOL > $62 48h [PYTH:SOL]",
+      "name": "[GP] SOL > $63 48h [PYTH:SOL]",
       "initialPriceBps": 4500,
       "depositUsdc": 60,
-      "marketId": 157601990386398,
-      "marketPda": "BfMKCUNKVgJBA3F71XnXAMVEJ9aws77cJhiBVwjzzZXf",
-      "endTs": 1796840133,
+      "marketId": 235345564011331,
+      "marketPda": "8vcijUUqQwFk5N4yLQmBtmjRvXBz8CANFqTQB1HdVA94",
+      "endTs": 1797053938,
       "pythAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
-      "createSig": "2dpXtJZJxPdnA4aTD2uCRno7acFEHos9x7EDpCAwf4iurX1uESvkEUNabLQ6WCPgGp3RYj9RJPfGh89btjn7DesS",
-      "seedSwapSig": "3VShjGhXS86mPuXogUjeYP3JBmnUq3FoNRgv66sVrjeKvFm1J1CTeTzofCvrpFQ8pB1Qois5taApWqpfrTRYMPuV",
-      "solscanUrl": "https://solscan.io/account/BfMKCUNKVgJBA3F71XnXAMVEJ9aws77cJhiBVwjzzZXf?cluster=devnet",
+      "createSig": "5WfEUTKbBrzaLBBRniPSPouNMVm6MQ7bWNBwzs8TEeGjYH3nPsTKWpPNGYki2ho7gPyDgPC9eM3f313MvesLvE49",
+      "seedSwapSig": "2dNy69cwRDZv15D41kF7d997Mq1ehm2RefU1W8u9VbXyMZKWw4RC2x9mxo6q9mU11r7Ht73MXEunDL8sVDK6249D",
+      "solscanUrl": "https://solscan.io/account/8vcijUUqQwFk5N4yLQmBtmjRvXBz8CANFqTQB1HdVA94?cluster=devnet",
       "resolved": false
     },
     {
       "asset": "BTC",
-      "strike": 49000,
+      "strike": 50000,
       "direction": "above",
-      "name": "[GP] BTC > $49000 48h [PYTH:BTC]",
+      "name": "[GP] BTC > $50000 48h [PYTH:BTC]",
       "initialPriceBps": 4600,
       "depositUsdc": 60,
-      "marketId": 195564772405782,
-      "marketPda": "A5GEs9B7JF6yTZiGhKDgsCBhcGohPA7KJ9aWUUpYKQyJ",
-      "endTs": 1796840137,
+      "marketId": 151929272028453,
+      "marketPda": "66B8txgh6iUzDUXq1q9suy3SV1Gah1xkHajp7TKEFaaC",
+      "endTs": 1797053942,
       "pythAccount": "4cSM2e6rvbGQUFiJbqytoVMi5GgghSMr8LwVrT9VPSPo",
-      "createSig": "3v7iNNCshBBkLNKYtLQVFPeWqDmrJgqaj4FyHyj6ZSuDXyFpqMvjVm8B4ih9UmW4Ntr9iMJSE5cmACF6GUCHPtN",
-      "seedSwapSig": "59Uqntpux33r6fTDixi5FEw5EAW65oXAYVVpU1rV4hdwfS3hksK2eWmgwZEdJmhG7dPuTpiEyoWXZYppUpo4jMBy",
-      "solscanUrl": "https://solscan.io/account/A5GEs9B7JF6yTZiGhKDgsCBhcGohPA7KJ9aWUUpYKQyJ?cluster=devnet",
+      "createSig": "2PgZmMTTrXhedEx9vYMVx99Do3ACvLq5vCPJCijDcngY4q7qkqy1r16jiVyaAmu6TpBDHV1btyT9huwicuAJymq2",
+      "seedSwapSig": "51DVPgehwRrbqWDJhfcSeFxqyRB34bGHacGFr75hXwv4euzmuqeGFcptCBdJmtZAkg4cGMYq6v6Mr4ayBfS3v9V7",
+      "solscanUrl": "https://solscan.io/account/66B8txgh6iUzDUXq1q9suy3SV1Gah1xkHajp7TKEFaaC?cluster=devnet",
       "resolved": false
     },
     {
       "asset": "ETH",
-      "strike": 1500,
+      "strike": 1525,
       "direction": "above",
-      "name": "[GP] ETH > $1500 48h [PYTH:ETH]",
+      "name": "[GP] ETH > $1525 48h [PYTH:ETH]",
       "initialPriceBps": 4400,
       "depositUsdc": 50,
-      "marketId": 103979718041489,
-      "marketPda": "6EhRwGiNUYDzTPr4D9TFLgMfnz8awcj1rRSNJw5qF2mH",
-      "endTs": 1796840141,
+      "marketId": 225815659462493,
+      "marketPda": "2GBApL1VWjxX7wr937QvEe1S7Sd5dA95NZJdXSdQ4vn6",
+      "endTs": 1797053946,
       "pythAccount": "42amVS4KgzR9rA28tkVYqVXjq9Qa8dcZQMbH5EYFX6XC",
-      "createSig": "4shpDULKEEpHGMENhPKQfrkBqjP8GaXmMQUDdjYNrLRfUUcBxK7HR9y3qeXiR3nBHU7onTnTRhxjuSFBQdZj3Zzm",
-      "seedSwapSig": "xHzLAcvXA3ZTyRszb3eZo2xTFDpr6gWSUbLX1GGZ4Z7N7NK3CtJJhC1crjQF4xr4jbjyWgKjuFWr6DWX6sNfHA6",
-      "solscanUrl": "https://solscan.io/account/6EhRwGiNUYDzTPr4D9TFLgMfnz8awcj1rRSNJw5qF2mH?cluster=devnet",
+      "createSig": "3pvBVNB9eHJ7Hv23FgbZwhhN1xFBRAxTAXEU4kMLTbrbFeuMsyjsc4DzBoWiK9XeCm3kfsiSG3Fa5ChGDCoQNLYP",
+      "seedSwapSig": "5oPhw6dhy9T9WK9aproyPhQwsZW5XA15AakLdbe9YtqEuAMmgBQZ3UTs8ZKSuJk4js8JC5eqT7LtSmPBJ5Wy97Hr",
+      "solscanUrl": "https://solscan.io/account/2GBApL1VWjxX7wr937QvEe1S7Sd5dA95NZJdXSdQ4vn6?cluster=devnet",
       "resolved": false
     }
   ],
@@ -71,37 +71,37 @@
         "SOL > $63"
       ],
       "budgetPerLegUsdc": 35,
-      "groupId": 230729045405439,
-      "groupPda": "DXSFWF2j4jxz7jWhdKhhgd3TJJKp11kXdMWsR6i2joJH",
-      "endTs": 1796840145,
+      "groupId": 106631217061286,
+      "groupPda": "Dzj668in1DzBAykJF5yhrqWX4D4eMBwYZdLh1Cg9jQLs",
+      "endTs": 1797053950,
       "pythAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
       "legs": [
         {
           "legIndex": 0,
           "label": "SOL < $58",
-          "marketId": 97739614062101,
-          "marketPda": "md977RGfsnrgvHKqiqdURaCav6rGbWC264p8Uv6utLX"
+          "marketId": 242865690512837,
+          "marketPda": "78PzYj4ENcCLAbFceRCm7RkF8HMkmg59jTggibGW3QeL"
         },
         {
           "legIndex": 1,
           "label": "SOL $58-$61",
-          "marketId": 209949267832877,
-          "marketPda": "F6nyEZAftUwPQHm9eqv9vJPVTDYsRL2yE3GQbYcSNLrj"
+          "marketId": 115868656307058,
+          "marketPda": "F8bWVjhKRYgJwXyvGCdtEkc8YjjxkrwrdX2nPERvsEqZ"
         },
         {
           "legIndex": 2,
           "label": "SOL $61-$63",
-          "marketId": 272533311713144,
-          "marketPda": "5KQ1ZymvmybLeLD8qVqGSeqdPkRsN4wsnyrBuRrGZou4"
+          "marketId": 49680027668160,
+          "marketPda": "HNQfXEjyC5Wre819Lq7FMh36X77Sgz52gZVNUvTXvUQg"
         },
         {
           "legIndex": 3,
           "label": "SOL > $63",
-          "marketId": 15185033422896,
-          "marketPda": "3UoW74VccQMzdipt7mKvKAk4zNFK2Crvd3gho4n2v5Cj"
+          "marketId": 246491396826848,
+          "marketPda": "C3yu9nrFNijHNfnCcztb2Us93YJrMRoFPuZ9cn4wWoT1"
         }
       ],
-      "solscanUrl": "https://solscan.io/account/DXSFWF2j4jxz7jWhdKhhgd3TJJKp11kXdMWsR6i2joJH?cluster=devnet",
+      "solscanUrl": "https://solscan.io/account/Dzj668in1DzBAykJF5yhrqWX4D4eMBwYZdLh1Cg9jQLs?cluster=devnet",
       "resolved": false
     }
   ],
@@ -110,23 +110,23 @@
       "name": "[GP] SOL > $64 Catalyst Vault",
       "asset": "SOL",
       "strike": 64,
-      "vaultId": 162749925015780,
-      "vaultPda": "E21J7Ex7LJgarffqARTKjCwCyuHbfyzKMThVKya6MkUi",
-      "createSig": "23TyD4wmpqKRzHXf37zE1dpqnckJR4bbuHAyQsSx4ScVY673khZpsXLzVwx9pFY9GUo1jwthKfG1sV53twntxY4K",
-      "seedCommitSig": "4DWL2pxHFkCYeBK6BysaYiqSLoY2Qmu3FFRQ5jmLw8Bf3bALDKbxbfHwVRhpCqEnBRDWb27sWCTosQUtsTMa7t1",
-      "solscanUrl": "https://solscan.io/account/E21J7Ex7LJgarffqARTKjCwCyuHbfyzKMThVKya6MkUi?cluster=devnet"
+      "vaultId": 237199525645610,
+      "vaultPda": "GJvu73FYWrMqt39213YxAbirGsgCJUWphFyWsKNoyVd6",
+      "createSig": "2JkBA8q3GPuCKLbmi7oQU11m8CnDExaVnLLTP98VdUtdbwKHkeEFqTkz2xqD89igLiD3ewWQrFLAtgVuiXgRP1D6",
+      "seedCommitSig": "2wmPpA9865quGSouXirVop4onrW8NH9iNzaSaFJeAhxfuj3H4K9pwLEv2XamTrtkDRLEMg4UvRB4rBoHqG6Ys9FZ",
+      "solscanUrl": "https://solscan.io/account/GJvu73FYWrMqt39213YxAbirGsgCJUWphFyWsKNoyVd6?cluster=devnet"
     }
   ],
   "betVaults": [
     {
-      "name": "[GP] SOL Duel > $62 24h",
+      "name": "[GP] SOL Duel > $63 24h",
       "asset": "SOL",
-      "strike": 62,
-      "vaultId": 49448489330069,
-      "betVaultPda": "DNLKzDo3yicpXB4EFJRwnfZDrcBbefmQHo1cQBQQ2Tz8",
-      "createSig": "5sQKjenxS6e9BS5R2ED84ixNcq61BmgeAgzve3qNVsBWujB1NH2h3N5JDq5JsZx7ika1zfChddFW3SaJykrQ4XVw",
-      "seedCommitSig": "5hK9F4P6XLweiznguYY8Hftu7oi9VNpoWdRYppNgGS5bwy8U2BEebNS91Eh45nUTBjsm1tqRF4ApHxvnfrNQdEHk",
-      "solscanUrl": "https://solscan.io/account/DNLKzDo3yicpXB4EFJRwnfZDrcBbefmQHo1cQBQQ2Tz8?cluster=devnet"
+      "strike": 63,
+      "vaultId": 110971848331855,
+      "betVaultPda": "4SHjXb3zfDWkSDWxNhZGLYYww5EFvo1HAFFXUUkcE3Vk",
+      "createSig": "5gnRoqyGqrcQgMKXDWbTnhfYsPwqKLfns7QW3mg254aCaDrHM5iUKtGJhKFk3TxBJGatj4EdKuB4vxPfTwtwJ9is",
+      "seedCommitSig": "5AbQMpN9neKRwoxAf1yGGaaX1XbeaUkCeoMPvkUAb9TpgwADCWZ8rH9puGc3dXUNNtv4L6LVeYX4GahZqvAeRNKD",
+      "solscanUrl": "https://solscan.io/account/4SHjXb3zfDWkSDWxNhZGLYYww5EFvo1HAFFXUUkcE3Vk?cluster=devnet"
     }
   ]
 }
