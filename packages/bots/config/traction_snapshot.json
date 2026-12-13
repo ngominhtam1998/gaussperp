@@ -2,9 +2,9 @@
   "protocol": "GaussPerp",
   "cluster": "devnet",
   "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
-  "capturedAt": "2026-12-13T05:24:56.068Z",
+  "capturedAt": "2026-12-13T17:19:42.959Z",
   "totals": {
-    "totalDevnetProgramMarkets": 26271,
+    "totalDevnetProgramMarkets": 26973,
     "indexedAccounts": 47,
     "gaussPerpMarkets": 17,
     "gaussPerpGroups": 4,
